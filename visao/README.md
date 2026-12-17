@@ -14,7 +14,7 @@ equivalência. O LLM só escreve explicações e propõe nomes, e só para o que
 ## Comandos
 
 ```bash
-pip install libcst          # só o gêmeo precisa
+pip install -r requirements.txt   # inclui o libcst, que só o gêmeo usa
 
 # gerar ou atualizar (a primeira vez gera tudo; depois, só o que mudou)
 python3 visao/visao.py atualizar --codigo projetos/C2 --visao visoes/C2 --formato mapa
@@ -24,6 +24,9 @@ python3 visao/visao.py checar --codigo projetos/C2 --visao visoes/C2 --testes
 
 # só a parte determinística, em JSON
 python3 visao/visao.py extrair --codigo projetos/C2
+
+# migra os hashes de uma visão que já está em dia (ex.: depois de atualizar o visao.py)
+python3 visao/visao.py recalcular-hashes --codigo projetos/C2 --visao visoes/C2
 ```
 
 `atualizar` grava uma linha por execução em `atualizacoes.jsonl`, com o que foi regenerado e o custo da

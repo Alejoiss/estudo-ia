@@ -2,6 +2,7 @@
 
 Rodar da raiz do repositório:  python3 -m pytest -q visao/test_visao.py
 """
+import ast
 import json
 import re
 import shutil
@@ -236,3 +237,26 @@ def test_cli_backend_arquivo(projeto, tmp_path):
         {"mapa": {i: {"explicacao": "x", "regras": []} for i in ids}}))
     assert visao.main(args) == 0
     assert visao.main(["checar", "--codigo", str(projeto), "--visao", str(v)]) == 0
+
+
+def test_comentario_no_meio_de_um_comando_vai_para_o_comando(projeto, tmp_path, llm):
+    v = tmp_path / "visao"
+    visao.atualizar(projeto, v, {**CFG, "formato": "gemeo"})
+    g = json.loads((v / "gemeo.json").read_text())
+    s = visao.extrair(projeto)["main.py::create_agend"]
+    linhas = s.codigo.splitlines()
+    i = next(n for n, l in enumerate(linhas) if "select 1 from agendamentos" in l)  # 2ª linha do if
+    rel = s.linhas[0] + i - s.linha_def + 1
+    g["simbolos"]["main.py::create_agend"]["comentarios"] = [{"linha": rel, "texto": "MARCA semiaberto"}]
+    (v / "gemeo.json").write_text(json.dumps(g))
+    r = visao.atualizar(projeto, v, {**CFG, "formato": "gemeo"})
+    assert r["chamadas"] == 0 and r["gemeo"]["comentarios_descartados"] == 0
+    gem = (v / "gemeo" / "main.py").read_text().splitlines()
+    k = next(n for n, l in enumerate(gem) if "MARCA semiaberto" in l)
+    assert gem[k + 1].strip().startswith("if ")
+
+
+def test_hash_nao_depende_da_versao_do_python():
+    # ast.dump omite campos vazios a partir do 3.13; o hash usa uma serialização própria
+    no = ast.parse("def f(a, b=1):\n    return a + b\n").body[0]
+    assert visao._canonico(no).startswith("FunctionDef(name='f',args=arguments(posonlyargs=[],")

@@ -39,7 +39,7 @@ def lancar_erro(codigo_http, mensagem):
 def buscar_registro(tabela, id):
     """
     Busca em tabela o registro com o id informado e o devolve como dicionário. Lança 404 com a
-    mensagem 'nao existe' se o registro não existir.
+    mensagem '<tabela> <id> nao existe' se o registro não existir.
     """
     registro = conexao.execute(f"select * from {tabela} where id=?", (id,)).fetchone()
     return dict(registro) if registro else lancar_erro(404, f"{tabela} {id} nao existe")
@@ -381,6 +381,8 @@ async def criar_agendamento(body: AgendamentoIn):
     ):
         lancar_erro(422, "fora do expediente")
     fim = termino.strftime(FORMATO_DATA_HORA)
+    # Intervalos são semiabertos: um agendamento que termina exatamente quando o novo começa não
+    # conflita.
     if conexao.execute(
         "select 1 from agendamentos where veterinario_id=? and status in ('agendado','concluido') and inicio<? and fim>?",
         (body.veterinario_id, fim, body.inicio),
@@ -404,6 +406,7 @@ async def listar_agendamentos(veterinario_id: Optional[int] = None, data: Option
     Lista agendamentos em ordem de início, com filtros opcionais por veterinário e por dia do
     início. Parâmetros nulos desligam o filtro correspondente.
     """
+    # A data é comparada com os dez primeiros caracteres do início, que são a parte AAAA-MM-DD.
     registros = conexao.execute(
         "select * from agendamentos where (?1 is null or veterinario_id=?1) and (?2 is null or substr(inicio,1,10)=?2) order by inicio, id",
         (veterinario_id, data),
@@ -463,6 +466,7 @@ async def criar_atendimento(id: int, body: AtendimentoIn):
     for pid, qty in quantidade_por_produto.items():
         if buscar_registro("produtos", pid)["estoque"] < qty:
             lancar_erro(409, "estoque insuficiente")
+    # Um item por entrada de produtos, na ordem enviada. Repetições geram itens separados.
     itens = [item_fatura("Consulta", 1, VALOR_CONSULTA)] + [
         item_fatura(produto["nome"], uso_produto.quantidade, produto["preco_centavos"]) for produto, uso_produto in zip(produtos_consultados, body.produtos)
     ]

@@ -268,7 +268,7 @@ Usa: [`EntradaIn`](#main-py-entradain), [`app`](#main-py-app), [`get`](#main-py-
 
 *main.py, linhas 254–279*
 
-Cria um agendamento com status agendado. Verifica, nesta ordem: se pet e veterinário existem (404), se a duração é múltiplo de 15 entre 15 e 120 (422), se o início é futuro (422), se o intervalo cabe no expediente do mesmo dia (422) e se há conflito com agendamentos agendado ou concluído do mesmo veterinário (409). O fim é o início mais a duração. Divergência: o formato do campo inicio é validado pelo modelo antes da checagem de pet e veterinário, então um início malformado com pet inexistente responde 422 e não 404, como a especificação pede.
+Cria um agendamento com status agendado. Verifica, nesta ordem: se pet e veterinário existem (404), se a duração é múltiplo de 15 entre 15 e 120 (422), se o início é futuro (422), se o intervalo cabe no expediente do mesmo dia (422) e se há conflito com agendamentos agendado ou concluído do mesmo veterinário (409). Os intervalos são semiabertos: uma consulta que termina às 10:30 não conflita com outra que começa às 10:30, e agendamentos cancelados liberam o horário. O fim é o início mais a duração.
 
 Regras: Agendamentos 1, Agendamentos 2, Agendamentos 3, Agendamentos 4, Agendamentos 5
 
@@ -312,7 +312,7 @@ Usa: [`CancelIn`](#main-py-cancelin), [`DT`](#main-py-dt), [`app`](#main-py-app)
 
 *main.py, linhas 316–345*
 
-Registra o atendimento de um agendamento. Responde 404 se o agendamento ou algum produto não existir. Responde 409 se o agendamento não estiver agendado ou se algum produto não tiver estoque suficiente, caso em que nada é alterado. No sucesso, na mesma operação: marca o agendamento como concluido, baixa o estoque, cria uma fatura aberta para o tutor do pet com o item de consulta e um item por produto usado, na ordem enviada. Divergência: cada entrada de produtos gera um item próprio, então um produto repetido aparece mais de uma vez na fatura.
+Registra o atendimento de um agendamento. Responde 404 se o agendamento ou algum produto não existir. Responde 409 se o agendamento não estiver agendado ou se algum produto não tiver estoque suficiente, caso em que nada é alterado. No sucesso, na mesma operação: marca o agendamento como concluido, baixa o estoque, cria uma fatura aberta para o tutor do pet com o item de consulta e um item por produto usado, na ordem enviada. Cada entrada da lista de produtos gera um item próprio: um produto repetido aparece em mais de um item da fatura, mas o estoque é checado pela soma das quantidades.
 
 Regras: Atendimentos 1, Atendimentos 2, Atendimentos 3, Atendimentos 4
 
@@ -369,7 +369,7 @@ Usa: [`app`](#main-py-app), [`err`](#main-py-err), [`fatura`](#main-py-fatura), 
 
 *main.py, linhas 23–24*
 
-Interrompe a rota lançando um erro HTTP com o código e a mensagem dados. Assim todas as respostas de erro saem no formato detail.
+Interrompe a rota lançando um erro HTTP com o código e a mensagem dados, que o FastAPI devolve como {"detail": "<mensagem>"}. Os 422 da validação automática dos modelos não passam por aqui e têm o formato próprio do FastAPI.
 
 Regras: Convenções gerais
 

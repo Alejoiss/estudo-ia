@@ -82,10 +82,19 @@ def _hash(texto: str) -> str:
     return hashlib.sha256(texto.encode()).hexdigest()[:12]
 
 
+def _canonico(no) -> str:
+    """Serialização da árvore que não depende da versão do Python (ast.dump muda entre 3.12 e 3.13)."""
+    if isinstance(no, ast.AST):
+        campos = ",".join(f"{c}={_canonico(getattr(no, c, None))}" for c in no._fields if c != "type_comment")
+        return f"{type(no).__name__}({campos})"
+    if isinstance(no, list):
+        return "[" + ",".join(_canonico(x) for x in no) + "]"
+    return repr(no)
+
+
 def _hash_no(no: ast.AST) -> str:
-    # ast.dump ignora posição, formatação e comentários: só mudanças de comportamento
-    # ou de nomes alteram o hash.
-    return _hash(ast.dump(no))
+    # Ignora posição, formatação e comentários: só mudanças de comportamento ou de nomes alteram o hash.
+    return _hash(_canonico(no))
 
 
 def arquivos_codigo(codigo: Path) -> list[Path]:
@@ -611,6 +620,15 @@ def gerar_gemeo(codigo: Path, destino: Path, glossario: dict[str, str], gemeo: d
     for arq, escopo in escopos.items():
         g = {k: v for k, v in glossario.items() if k in escopo.candidatos and k != v}
         docstrings, comentarios = {}, {}
+        # um comentário pedido para uma linha no meio de um comando (ex.: a 2ª linha de uma consulta SQL)
+        # vai para o comando que contém essa linha
+        comandos = [(n.lineno, n.end_lineno) for n in ast.walk(ast.parse((codigo / arq).read_text()))
+                    if isinstance(n, ast.stmt)]
+
+        def inicio_do_comando(linha):
+            contendo = [ini for ini, fim in comandos if ini <= linha <= fim]
+            return max(contendo) if contendo else linha
+
         for s in simbolos.values():
             if s.arquivo != arq or s.id not in gemeo or s.tipo not in TIPOS_GEMEO:
                 continue
@@ -622,7 +640,7 @@ def gerar_gemeo(codigo: Path, destino: Path, glossario: dict[str, str], gemeo: d
                 docstrings[s.linha_def] = e["docstring"]
             for c in e.get("comentarios") or []:
                 try:
-                    linha = s.linha_def + int(c["linha"]) - 1
+                    linha = inicio_do_comando(s.linha_def + int(c["linha"]) - 1)
                 except (KeyError, TypeError, ValueError):
                     continue
                 if s.linhas[0] <= linha <= s.linhas[1] and linha != s.linha_def:
@@ -952,6 +970,8 @@ def atualizar(codigo: Path, visao: Path, cfg: dict) -> dict:
     """Atualiza a visão para refletir o código atual; o LLM só vê o que mudou."""
     formato = cfg["formato"]
     usa_mapa, usa_gemeo = formato in ("mapa", "ambos"), formato in ("gemeo", "ambos")
+    if usa_gemeo and cst is None:
+        sys.exit("O gêmeo precisa de libcst: pip install libcst")  # antes de gastar com o LLM
     visao.mkdir(parents=True, exist_ok=True)
     simbolos = extrair(codigo)
     mapa = _ler(visao / ARQ_MAPA, {}).get("simbolos", {})
@@ -1018,18 +1038,44 @@ def atualizar(codigo: Path, visao: Path, cfg: dict) -> dict:
     registro.update(sem_explicacao=len(pend_mapa) + len(pend_gemeo), problemas_glossario=problemas)
 
     agora = registro["quando"]
-    if usa_mapa:
-        _gravar(visao / ARQ_MAPA, {"versao": VERSAO, "atualizado_em": agora, "simbolos": mapa})
-        (visao / "MAPA.md").write_text(renderizar_mapa(simbolos, mapa, codigo))
-    if usa_gemeo:
-        _gravar(visao / ARQ_GEMEO, {"versao": VERSAO, "atualizado_em": agora, "simbolos": gemeo})
-        _gravar(visao / ARQ_GLOSSARIO, dict(sorted(glossario.items())))
-        registro["gemeo"] = gerar_gemeo(codigo, visao / "gemeo", glossario, gemeo, simbolos, cfg["preservar"])
-        (visao / "GEMEO.md").write_text(renderizar_glossario(glossario, simbolos))
     registro.update(metricas)
-    with open(visao / ARQ_LOG, "a") as f:
-        f.write(json.dumps(registro, ensure_ascii=False) + "\n")
+    try:
+        if usa_mapa:
+            _gravar(visao / ARQ_MAPA, {"versao": VERSAO, "atualizado_em": agora, "simbolos": mapa})
+            (visao / "MAPA.md").write_text(renderizar_mapa(simbolos, mapa, codigo))
+        if usa_gemeo:
+            _gravar(visao / ARQ_GEMEO, {"versao": VERSAO, "atualizado_em": agora, "simbolos": gemeo})
+            _gravar(visao / ARQ_GLOSSARIO, dict(sorted(glossario.items())))
+            registro["gemeo"] = gerar_gemeo(codigo, visao / "gemeo", glossario, gemeo, simbolos, cfg["preservar"])
+            (visao / "GEMEO.md").write_text(renderizar_glossario(glossario, simbolos))
+    except Exception as e:
+        registro["erro_renderizacao"] = repr(e)
+        raise
+    finally:  # o custo da chamada fica registrado mesmo se a renderização falhar
+        with open(visao / ARQ_LOG, "a") as f:
+            f.write(json.dumps(registro, ensure_ascii=False) + "\n")
     return registro
+
+
+def recalcular_hashes(codigo: Path, visao: Path) -> dict:
+    """Regrava os hashes da visão a partir do código atual, sem chamar o LLM.
+
+    Só serve para migrar uma visão que já está em dia com o código (por exemplo, depois de mudar a
+    forma de calcular o hash). Use logo depois de um `checar` sem problemas.
+    """
+    simbolos = extrair(codigo)
+    out = {}
+    for arq in (ARQ_MAPA, ARQ_GEMEO):
+        if (visao / arq).exists():
+            dados = _ler(visao / arq, {})
+            n = 0
+            for i, e in dados.get("simbolos", {}).items():
+                if i in simbolos and e.get("hash") != simbolos[i].hash:
+                    e["hash"] = simbolos[i].hash
+                    n += 1
+            _gravar(visao / arq, dados)
+            out[arq] = n
+    return out
 
 
 def checar(codigo: Path, visao: Path, cfg: dict, rodar_testes: bool = False, testes_extra=None) -> dict:
@@ -1167,7 +1213,7 @@ def renderizar_glossario(glossario: dict[str, str], simbolos: dict[str, Simbolo]
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for nome in ("atualizar", "checar", "extrair"):
+    for nome in ("atualizar", "checar", "extrair", "recalcular-hashes"):
         p = sub.add_parser(nome)
         p.add_argument("--codigo", required=True, type=Path)
         if nome != "extrair":
@@ -1188,6 +1234,9 @@ def main(argv=None):
         return 0
     cfg = carregar_config(a.visao, a.config, {"formato": a.formato, "backend": getattr(a, "backend", None),
                                               "modelo": getattr(a, "modelo", None)})
+    if a.cmd == "recalcular-hashes":
+        print(json.dumps(recalcular_hashes(a.codigo, a.visao), ensure_ascii=False))
+        return 0
     if a.cmd == "atualizar":
         if cfg["formato"] == "nenhum":
             print("formato = nenhum: nada a fazer")
@@ -1216,6 +1265,9 @@ def main(argv=None):
             if p.get("testes", {}).get("executado"):
                 t = p["testes"]
                 print(f"  testes no gêmeo: {t['passou']} passaram, {t['falhou']} falharam")
+                if not t["ok"]:
+                    print("  saída do ./test.sh no gêmeo (final):")
+                    print(textwrap.indent(t["saida"].strip()[-1500:], "    "))
         print("\nOK" if r["ok"] else "\nA visão não está em dia com o código.")
     return 0 if r["ok"] else 1
 

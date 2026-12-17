@@ -1,9 +1,9 @@
 {
  "versao": 1,
- "atualizado_em": "2026-12-17T14:16:50+00:00",
+ "atualizado_em": "2026-12-17T14:38:48+00:00",
  "simbolos": {
   "main.py::db": {
-   "hash": "8264d982726b",
+   "hash": "33408dd01e75",
    "explicacao": "Conexão SQLite única, criada na importação do módulo, usada por todas as rotas. O caminho do arquivo vem da variável de ambiente DB_PATH (padrão vetclinic.db).",
    "regras": [
     "Restrições técnicas"
@@ -59,105 +59,105 @@
    ]
   },
   "main.py::app": {
-   "hash": "8051830218e1",
+   "hash": "652f6c54ceba",
    "explicacao": "Aplicação FastAPI que registra todas as rotas. É o objeto que o uvicorn carrega como main:app.",
    "regras": [
     "Restrições técnicas"
    ]
   },
   "main.py::DT": {
-   "hash": "b166e931c8de",
+   "hash": "5673e6e070e9",
    "explicacao": "Formato de data e hora do sistema (AAAA-MM-DDTHH:MM), sem segundos e sem fuso. Usado em início de agendamento e momento de cancelamento.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::CONSULTA": {
-   "hash": "1281819d5ca5",
+   "hash": "a6a15b765b9c",
    "explicacao": "Valor fixo da consulta, 15000 centavos (R$ 150,00). É sempre o primeiro item da fatura de um atendimento.",
    "regras": [
     "Faturas"
    ]
   },
   "main.py::err": {
-   "hash": "947edd1a6c6f",
-   "explicacao": "Interrompe a rota lançando um erro HTTP com o código e a mensagem dados. Assim todas as respostas de erro saem no formato detail.",
+   "hash": "1633f859e911",
+   "explicacao": "Interrompe a rota lançando um erro HTTP com o código e a mensagem dados, que o FastAPI devolve como {\"detail\": \"<mensagem>\"}. Os 422 da validação automática dos modelos não passam por aqui e têm o formato próprio do FastAPI.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::get": {
-   "hash": "4b55c6b8b840",
+   "hash": "e8f4927759e3",
    "explicacao": "Busca um registro de uma tabela pelo id e o devolve como dicionário. Se não existir, responde 404.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::insert": {
-   "hash": "a4c2ab087db9",
+   "hash": "9ec21d9c1950",
    "explicacao": "Grava uma nova linha na tabela com os campos recebidos e devolve o registro criado, já com o id gerado.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::update": {
-   "hash": "844fc35e8389",
+   "hash": "9b4f4723436b",
    "explicacao": "Atualiza os campos informados de um registro existente e devolve o registro atualizado. Se o registro não existir, responde 404.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::parse": {
-   "hash": "5360d7a5e965",
+   "hash": "80fcfded95cf",
    "explicacao": "Cria um validador que aceita um texto somente se ele seguir o formato de data ou hora indicado. Caso contrário, a validação falha com 422.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::filled": {
-   "hash": "a43fec78720b",
+   "hash": "d6eb7b3fa950",
    "explicacao": "Recusa textos vazios ou formados apenas por espaços.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::has_at": {
-   "hash": "672d83bcc1ca",
+   "hash": "dbcbee5659e3",
    "explicacao": "Valida o email do tutor: o texto precisa conter @ e não pode ser vazio.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::not_future": {
-   "hash": "03a45a8e30b0",
+   "hash": "ec39d3d9e8c3",
    "explicacao": "Recusa a data de nascimento do pet quando ela é posterior a hoje. Aceita ausência de data.",
    "regras": [
     "Pets"
    ]
   },
   "main.py::Str": {
-   "hash": "4447439842c6",
+   "hash": "4e09dc781f7e",
    "explicacao": "Tipo de texto obrigatório. Campos como nome e crmv usam este tipo, que recusa vazio ou só espaços.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::Day": {
-   "hash": "8a2035a8a10d",
+   "hash": "a41820c5b819",
    "explicacao": "Tipo de data no formato AAAA-MM-DD, validado pelo formato. Usado na data de nascimento e no filtro de agenda por dia.",
    "regras": [
     "Convenções gerais"
    ]
   },
   "main.py::nat": {
-   "hash": "fb274126c159",
+   "hash": "846bd8dfa349",
    "explicacao": "Recusa números negativos.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::Nat": {
-   "hash": "cfbeb9e4bdff",
+   "hash": "9f0aa0adecfc",
    "explicacao": "Inteiro não negativo, sem aceitar decimais ou booleanos. Usado em preço e estoques dos produtos.",
    "regras": [
     "Produtos",
@@ -165,7 +165,7 @@
    ]
   },
   "main.py::Qty": {
-   "hash": "1c90c9bf2afc",
+   "hash": "0ec8bc150092",
    "explicacao": "Inteiro estritamente positivo, usado em quantidades de entrada de estoque, de uso em atendimento e de item de fatura. Zero ou valor negativo geram 422.",
    "regras": [
     "Produtos",
@@ -174,119 +174,119 @@
    ]
   },
   "main.py::TutorIn": {
-   "hash": "770190464a12",
+   "hash": "267c39c34308",
    "explicacao": "Corpo aceito para criar e atualizar tutores: nome obrigatório, email com @ e telefone opcional.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::PetIn": {
-   "hash": "caa2b5bd4e35",
+   "hash": "7eed1c143bb3",
    "explicacao": "Corpo aceito para criar e atualizar pets: nome, espécie entre cao, gato ou outro, tutor_id inteiro e data de nascimento opcional que não pode ser futura.",
    "regras": [
     "Pets"
    ]
   },
   "main.py::VetIn": {
-   "hash": "074b689ecd88",
+   "hash": "54ab35eeeb89",
    "explicacao": "Corpo aceito para criar veterinários: nome e crmv obrigatórios.",
    "regras": [
     "Veterinários"
    ]
   },
   "main.py::ProdutoIn": {
-   "hash": "2a00a1dcc0d8",
+   "hash": "4ecc18f45b13",
    "explicacao": "Corpo aceito para criar produtos: nome obrigatório e preço, estoque e estoque mínimo como inteiros não negativos.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::EntradaIn": {
-   "hash": "669804e67773",
+   "hash": "851667b7a2c2",
    "explicacao": "Corpo da entrada de estoque: quantidade positiva a somar ao estoque do produto.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::AgendIn": {
-   "hash": "de221c0078a6",
+   "hash": "9aeeb03add87",
    "explicacao": "Corpo para criar agendamento: pet_id, veterinario_id, início no formato data-hora e duração em minutos, com padrão 30.",
    "regras": [
     "Agendamentos"
    ]
   },
   "main.py::CancelIn": {
-   "hash": "d45b8b42f154",
+   "hash": "2eae3e9ed2d4",
    "explicacao": "Corpo opcional do cancelamento. Se trouxer momento, ele é usado no lugar da hora atual para decidir se o cancelamento é tardio.",
    "regras": [
     "Agendamentos"
    ]
   },
   "main.py::UsoIn": {
-   "hash": "2ad20a01f4a1",
+   "hash": "694855b84427",
    "explicacao": "Um produto usado no atendimento, com produto_id e quantidade positiva.",
    "regras": [
     "Atendimentos"
    ]
   },
   "main.py::AtendIn": {
-   "hash": "71e343f4838f",
+   "hash": "f11a4fa6e981",
    "explicacao": "Corpo do atendimento: anotações, que podem ser vazias, e a lista de produtos usados, que também pode ser vazia.",
    "regras": [
     "Atendimentos"
    ]
   },
   "main.py::ItemIn": {
-   "hash": "cbbaf4d18eed",
+   "hash": "190da466a75e",
    "explicacao": "Corpo de um item avulso para acrescentar a uma fatura: descrição, quantidade positiva e valor unitário não negativo.",
    "regras": [
     "Faturas"
    ]
   },
   "main.py::create_tutor": {
-   "hash": "7400f09c1b3b",
+   "hash": "b46699a1dc51",
    "explicacao": "Cria um tutor e responde 201 com o registro criado.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::list_tutores": {
-   "hash": "e41a0077d00d",
+   "hash": "d4281035d6e9",
    "explicacao": "Lista todos os tutores em ordem crescente de id.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::read_tutor": {
-   "hash": "681aed90fd6a",
+   "hash": "f6b65efb9e4a",
    "explicacao": "Devolve um tutor pelo id. Responde 404 se não existir.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::put_tutor": {
-   "hash": "1100138500a3",
+   "hash": "b21177b3b3b1",
    "explicacao": "Substitui os dados de um tutor pelo corpo recebido. Responde 404 se o tutor não existir.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::delete_tutor": {
-   "hash": "567f666c035b",
+   "hash": "12628ce5168c",
    "explicacao": "Remove o tutor, mas só se ele não tiver pets. Responde 404 se não existir, 409 se tiver pets e 204 quando remove.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::tutor_pets": {
-   "hash": "ba23c1ce31c8",
+   "hash": "79642c169e95",
    "explicacao": "Lista os pets do tutor. Responde 404 se o tutor não existir.",
    "regras": [
     "Tutores"
    ]
   },
   "main.py::tutor_faturas": {
-   "hash": "ebbc86ed7c47",
+   "hash": "329fad4f9a27",
    "explicacao": "Lista as faturas do tutor com itens e total calculados. Responde 404 se o tutor não existir.",
    "regras": [
     "Tutores",
@@ -294,92 +294,92 @@
    ]
   },
   "main.py::create_pet": {
-   "hash": "b332ac4839b6",
+   "hash": "f16a43a9d03d",
    "explicacao": "Cria um pet depois de confirmar que o tutor informado existe. Responde 404 se o tutor não existir e 201 em caso de sucesso.",
    "regras": [
     "Pets"
    ]
   },
   "main.py::read_pet": {
-   "hash": "f6cdb88051fe",
+   "hash": "f8d86c47406b",
    "explicacao": "Devolve um pet pelo id. Responde 404 se não existir.",
    "regras": [
     "Pets"
    ]
   },
   "main.py::put_pet": {
-   "hash": "770ca98afd22",
+   "hash": "f44818a08366",
    "explicacao": "Atualiza um pet. Confere se o pet existe e se o novo tutor_id existe, respondendo 404 em qualquer um dos casos.",
    "regras": [
     "Pets"
    ]
   },
   "main.py::delete_pet": {
-   "hash": "8d7744e7900b",
+   "hash": "b58407bc9d81",
    "explicacao": "Remove o pet, mas só se ele não tiver agendamentos. Responde 404 se não existir, 409 se tiver agendamentos e 204 quando remove.",
    "regras": [
     "Pets"
    ]
   },
   "main.py::create_vet": {
-   "hash": "64f81b3cffa9",
+   "hash": "d7823943403b",
    "explicacao": "Cria um veterinário, recusando com 409 um CRMV já cadastrado. Responde 201 em caso de sucesso.",
    "regras": [
     "Veterinários"
    ]
   },
   "main.py::list_vets": {
-   "hash": "aa395984b1a8",
+   "hash": "c1d32918157c",
    "explicacao": "Lista todos os veterinários em ordem crescente de id.",
    "regras": [
     "Veterinários"
    ]
   },
   "main.py::read_vet": {
-   "hash": "236daf03ad4e",
+   "hash": "fa107ab47f81",
    "explicacao": "Devolve um veterinário pelo id. Responde 404 se não existir.",
    "regras": [
     "Veterinários"
    ]
   },
   "main.py::create_produto": {
-   "hash": "b3d46f2c1389",
+   "hash": "a2ac2b64a2d3",
    "explicacao": "Cria um produto e responde 201 com o registro criado.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::list_produtos": {
-   "hash": "26ff0a48202b",
+   "hash": "3f6fdd28ec25",
    "explicacao": "Lista todos os produtos em ordem crescente de id.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::read_produto": {
-   "hash": "82433420c169",
+   "hash": "21767751d7ed",
    "explicacao": "Devolve um produto pelo id. Responde 404 se não existir.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::entrada_produto": {
-   "hash": "57d9d575642c",
+   "hash": "79aec9969905",
    "explicacao": "Soma a quantidade informada ao estoque do produto e devolve o produto atualizado. Responde 404 se não existir.",
    "regras": [
     "Produtos"
    ]
   },
   "main.py::hours": {
-   "hash": "78fa030a74bb",
+   "hash": "725c74b8e306",
    "explicacao": "Informa o horário de funcionamento do dia da semana: segunda a sexta das 8 às 18, sábado das 8 às 12 e domingo fechado (sem horário).",
    "regras": [
     "Agendamentos 4"
    ]
   },
   "main.py::create_agend": {
-   "hash": "e99d88616c29",
-   "explicacao": "Cria um agendamento com status agendado. Verifica, nesta ordem: se pet e veterinário existem (404), se a duração é múltiplo de 15 entre 15 e 120 (422), se o início é futuro (422), se o intervalo cabe no expediente do mesmo dia (422) e se há conflito com agendamentos agendado ou concluído do mesmo veterinário (409). O fim é o início mais a duração. Divergência: o formato do campo inicio é validado pelo modelo antes da checagem de pet e veterinário, então um início malformado com pet inexistente responde 422 e não 404, como a especificação pede.",
+   "hash": "c5ae9db045f2",
+   "explicacao": "Cria um agendamento com status agendado. Verifica, nesta ordem: se pet e veterinário existem (404), se a duração é múltiplo de 15 entre 15 e 120 (422), se o início é futuro (422), se o intervalo cabe no expediente do mesmo dia (422) e se há conflito com agendamentos agendado ou concluído do mesmo veterinário (409). Os intervalos são semiabertos: uma consulta que termina às 10:30 não conflita com outra que começa às 10:30, e agendamentos cancelados liberam o horário. O fim é o início mais a duração.",
    "regras": [
     "Agendamentos 1",
     "Agendamentos 2",
@@ -389,43 +389,43 @@
    ]
   },
   "main.py::read_agend": {
-   "hash": "92bfcb3b54da",
+   "hash": "e2fd2df49531",
    "explicacao": "Devolve um agendamento pelo id. Responde 404 se não existir.",
    "regras": [
     "Agendamentos"
    ]
   },
   "main.py::list_agend": {
-   "hash": "a4cbcf972ec1",
+   "hash": "a9176afd7a51",
    "explicacao": "Lista agendamentos em ordem de início, com filtros opcionais por veterinário e por dia (comparando a data do início).",
    "regras": [
     "Agendamentos"
    ]
   },
   "main.py::cancel_agend": {
-   "hash": "26c664545b7f",
+   "hash": "d21159d6e823",
    "explicacao": "Cancela um agendamento que esteja com status agendado. Responde 404 se não existir e 409 se o status for outro. Se faltarem menos de 24 horas entre o momento (do corpo ou agora) e o início, o status vira cancelado_tardio; caso contrário, cancelado.",
    "regras": [
     "Agendamentos"
    ]
   },
   "main.py::fatura": {
-   "hash": "14b7ad5d900b",
+   "hash": "ce1d1f445e6e",
    "explicacao": "Prepara uma fatura para resposta: converte os itens de texto JSON em lista e calcula o total como soma dos totais dos itens.",
    "regras": [
     "Faturas"
    ]
   },
   "main.py::item": {
-   "hash": "95bf07698825",
+   "hash": "883145138bbc",
    "explicacao": "Monta um item de fatura com descrição, quantidade, valor unitário e total (quantidade vezes valor unitário).",
    "regras": [
     "Faturas"
    ]
   },
   "main.py::create_atend": {
-   "hash": "02cf6eaeb34e",
-   "explicacao": "Registra o atendimento de um agendamento. Responde 404 se o agendamento ou algum produto não existir. Responde 409 se o agendamento não estiver agendado ou se algum produto não tiver estoque suficiente, caso em que nada é alterado. No sucesso, na mesma operação: marca o agendamento como concluido, baixa o estoque, cria uma fatura aberta para o tutor do pet com o item de consulta e um item por produto usado, na ordem enviada. Divergência: cada entrada de produtos gera um item próprio, então um produto repetido aparece mais de uma vez na fatura.",
+   "hash": "0ba745948578",
+   "explicacao": "Registra o atendimento de um agendamento. Responde 404 se o agendamento ou algum produto não existir. Responde 409 se o agendamento não estiver agendado ou se algum produto não tiver estoque suficiente, caso em que nada é alterado. No sucesso, na mesma operação: marca o agendamento como concluido, baixa o estoque, cria uma fatura aberta para o tutor do pet com o item de consulta e um item por produto usado, na ordem enviada. Cada entrada da lista de produtos gera um item próprio: um produto repetido aparece em mais de um item da fatura, mas o estoque é checado pela soma das quantidades.",
    "regras": [
     "Atendimentos 1",
     "Atendimentos 2",
@@ -434,35 +434,35 @@
    ]
   },
   "main.py::read_atend_row": {
-   "hash": "648d9552c5cc",
+   "hash": "2763d7697292",
    "explicacao": "Busca um atendimento e converte a lista de produtos de texto JSON para lista. Responde 404 se não existir.",
    "regras": [
     "Atendimentos"
    ]
   },
   "main.py::read_atend": {
-   "hash": "1f45e93b194e",
+   "hash": "f016490ea28a",
    "explicacao": "Devolve um atendimento pelo id. Responde 404 se não existir.",
    "regras": [
     "Atendimentos"
    ]
   },
   "main.py::read_fatura": {
-   "hash": "ed67fa584916",
+   "hash": "a43fded4f3e2",
    "explicacao": "Devolve uma fatura pelo id, com itens e total calculados. Responde 404 se não existir.",
    "regras": [
     "Faturas"
    ]
   },
   "main.py::add_item": {
-   "hash": "8e8f619bccf2",
+   "hash": "605f72cf7f70",
    "explicacao": "Acrescenta um item avulso à fatura e recalcula o total. Responde 404 se a fatura não existir e 409 se ela já estiver paga.",
    "regras": [
     "Faturas"
    ]
   },
   "main.py::pay_fatura": {
-   "hash": "95226a1c79d1",
+   "hash": "d50194bb777b",
    "explicacao": "Marca a fatura como paga. Responde 404 se não existir e 409 se já estiver paga.",
    "regras": [
     "Faturas"
