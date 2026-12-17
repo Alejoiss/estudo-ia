@@ -51,6 +51,14 @@ Cada linha traz, além das métricas do Estudo 1:
 - `vazamento_chamadas` e `vazamento_tokens_estimados` (quanto o agente tocou em `visao/`);
 - `diff_tamanho_medio_identificador`, `diff_linhas_comentario` e `diff_docstrings` (contágio de estilo).
 
+## Rodada oficial
+
+```bash
+python3 estudo2/runner2.py      # 180 isoladas (10 repetições em A, BM e BG; 5 em CM, CG e R) + 5 cadeias por condição
+```
+
+São 225 execuções do agente. As do piloto ficam em arquivos separados e não entram na análise.
+
 ## Teste de compreensão
 
 ```bash

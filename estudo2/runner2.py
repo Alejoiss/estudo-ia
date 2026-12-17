@@ -50,7 +50,9 @@ CONDICOES = {
     "R": {"estilo": "C1", "formato": None, "local": None},
 }
 TAREFAS_ISOLADAS = ["T1", "T3", "T4", "T5"]
-REPETICOES = 5
+# A, BM e BG têm 10 repetições: a H1 (visão protegida não muda o custo) é um teste de equivalência,
+# e com 5 o intervalo de confiança sairia largo demais (decidido depois do piloto, antes da rodada oficial).
+REPETICOES = {"A": 10, "BM": 10, "BG": 10, "CM": 5, "CG": 5, "R": 5}
 SEQUENCIA = ["T1", "T3", "T5"]
 CONDICOES_SEQUENCIA = ["A", "BM", "BG"]
 CADEIAS = 5
@@ -435,7 +437,6 @@ def main(argv=None):
         sys.exit("A visão base não está em dia com projetos/C2. Rode visao.py checar para ver o que falta.")
 
     RESULTADOS.mkdir(exist_ok=True)
-    reps = 1 if a.piloto else REPETICOES
     cadeias = 1 if a.piloto else CADEIAS
     sufixo = "piloto" if a.piloto else "oficial"
     saida_iso = RESULTADOS / f"isoladas-{sufixo}.jsonl"
@@ -453,7 +454,8 @@ def main(argv=None):
 
     jobs = []
     if not a.so_cadeias:
-        jobs += [("iso", cnd, t, r) for cnd in CONDICOES for t in TAREFAS_ISOLADAS for r in range(reps)
+        jobs += [("iso", cnd, t, r) for cnd in CONDICOES for t in TAREFAS_ISOLADAS
+                 for r in range(1 if a.piloto else REPETICOES[cnd])
                  if (cnd, t, r) not in feitos_iso and (not a.so or (cnd, t) == tuple(a.so))]
     if not a.so_isoladas and not a.so:
         jobs += [("cad", cnd, None, n) for cnd in CONDICOES_SEQUENCIA for n in range(cadeias)
