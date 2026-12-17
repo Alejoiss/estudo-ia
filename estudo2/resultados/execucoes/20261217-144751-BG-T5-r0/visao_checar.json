@@ -1,0 +1,26 @@
+{
+ "simbolos": 65,
+ "gemeo": {
+  "desatualizados": [],
+  "sem_entrada": [],
+  "glossario_faltando": [],
+  "glossario_problemas": [],
+  "nomes_descritivos": 80,
+  "cobertura": 1.0,
+  "equivalencia": {
+   "equivalente": true,
+   "arquivos": {
+    "main.py": "ok"
+   },
+   "ligacoes_quebradas": []
+  },
+  "testes": {
+   "executado": true,
+   "passou": 41,
+   "falhou": 0,
+   "ok": true,
+   "saida": ".........................................                                [100%]\n41 passed in 7.20s\n"
+  }
+ },
+ "ok": true
+}
