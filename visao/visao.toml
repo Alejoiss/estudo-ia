@@ -1,0 +1,7 @@
+[visao]
+formato = "mapa"                     # "mapa" | "gemeo" | "ambos" | "nenhum"
+local = "fora"                       # "fora" (protegida) | "dentro" (exposta); usado pelo runner do estudo
+modelo = "haiku"                     # modelo que escreve explicações, nomes e docstrings
+backend = "claude"                   # "claude" (Claude Code em modo -p) | "arquivo" (prompt e resposta em arquivo)
+preservar = ["app"]                  # nomes que o gêmeo nunca renomeia (além do ponto de entrada do run.sh)
+config_dir_claude = "~/.claude-estudo"
