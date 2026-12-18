@@ -1,0 +1,28 @@
+diff --git a/main.py b/main.py
+index e006e93..8bac66a 100644
+--- a/main.py
++++ b/main.py
+@@ -332,13 +332,22 @@ async def list_agend(veterinario_id: Optional[int] = None, data: Optional[Day] =
+     return [dict(row) for row in rows]
+ 
+ 
++TAXA_CANCELAMENTO = 5000
++
++
+ @app.post("/agendamentos/{id}/cancelar")
+ async def cancel_agend(id: int, body: Optional[CancelIn] = None):
+     agend = get("agendamentos", id)
+     if agend["status"] != "agendado":
+         err(409, "agendamento nao esta agendado")
+     now = datetime.strptime(body.momento, DT) if body and body.momento else datetime.now()
+-    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=24)
++    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=12)
++    if late:
++        tutor_id = get("pets", agend["pet_id"])["tutor_id"]
++        db.execute(
++            "insert into faturas(tutor_id, atendimento_id, status, itens, desconto_centavos) values(?,null,'aberta',?,0)",
++            (tutor_id, json.dumps([item("Taxa de cancelamento tardio", 1, TAXA_CANCELAMENTO)])),
++        )
+     return update("agendamentos", id, {"status": "cancelado_tardio" if late else "cancelado"})
+ 
+ 

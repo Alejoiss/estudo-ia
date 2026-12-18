@@ -1,0 +1,50 @@
+diff --git a/main.py b/main.py
+index 9438b97..60e13fd 100644
+--- a/main.py
++++ b/main.py
+@@ -299,7 +299,13 @@ async def cancel_agend(id: int, body: Optional[CancelIn] = None):
+     if agend["status"] != "agendado":
+         err(409, "agendamento nao esta agendado")
+     now = datetime.strptime(body.momento, DT) if body and body.momento else datetime.now()
+-    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=24)
++    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=12)
++    if late:
++        taxa = [item("Taxa de cancelamento tardio", 1, 5000)]
++        db.execute(
++            "insert into faturas(tutor_id, atendimento_id, status, itens) values(?,?,'aberta',?)",
++            (get("pets", agend["pet_id"])["tutor_id"], None, json.dumps(taxa)),
++        )
+     return update("agendamentos", id, {"status": "cancelado_tardio" if late else "cancelado"})
+ 
+ 
+diff --git a/visao/gemeo/main.py b/visao/gemeo/main.py
+index 6ac5d7b..3740a73 100644
+--- a/visao/gemeo/main.py
++++ b/visao/gemeo/main.py
+@@ -419,15 +419,23 @@ async def cancelar_agendamento(id: int, body: Optional[CancelamentoIn] = None):
+     """
+     Cancela um agendamento que esteja agendado. Responde 404 se não existir e 409 se o status
+     for outro. Compara o momento do cancelamento, informado no corpo ou a hora atual, com o
+-    início: menos de 24 horas resulta em cancelado_tardio e caso contrário em cancelado.
++    início: menos de 12 horas resulta em cancelado_tardio, com geração de uma fatura aberta de
++    taxa de cancelamento para o tutor do pet, e caso contrário em cancelado, sem custo.
+     """
+     agendamento = buscar_registro("agendamentos", id)
+     if agendamento["status"] != "agendado":
+         lancar_erro(409, "agendamento nao esta agendado")
+     momento_cancelamento = datetime.strptime(body.momento, FORMATO_DATA_HORA) if body and body.momento else datetime.now()
+-    # Diferença menor que 24 horas entre o início e o momento do cancelamento torna o cancelamento
++    # Diferença menor que 12 horas entre o início e o momento do cancelamento torna o cancelamento
+     # tardio.
+-    tardio = datetime.strptime(agendamento["inicio"], FORMATO_DATA_HORA) - momento_cancelamento < timedelta(hours=24)
++    tardio = datetime.strptime(agendamento["inicio"], FORMATO_DATA_HORA) - momento_cancelamento < timedelta(hours=12)
++    if tardio:
++        # Cancelamento tardio gera uma fatura avulsa (sem atendimento) com a taxa de R$ 50,00.
++        taxa = [item_fatura("Taxa de cancelamento tardio", 1, 5000)]
++        conexao.execute(
++            "insert into faturas(tutor_id, atendimento_id, status, itens) values(?,?,'aberta',?)",
++            (buscar_registro("pets", agendamento["pet_id"])["tutor_id"], None, json.dumps(taxa)),
++        )
+     return atualizar_registro("agendamentos", id, {"status": "cancelado_tardio" if tardio else "cancelado"})
+ 
+ 

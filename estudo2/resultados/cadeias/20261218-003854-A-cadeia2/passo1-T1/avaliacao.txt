@@ -1,0 +1,3 @@
+...............................................                          [100%]
+- generated xml file: /home/developer/estudo-ia/estudo2/resultados/cadeias/20261218-003854-A-cadeia2/passo1-T1/junit.xml -
+47 passed in 2.06s

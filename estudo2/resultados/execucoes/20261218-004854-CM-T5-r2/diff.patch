@@ -1,0 +1,29 @@
+diff --git a/main.py b/main.py
+index 9438b97..8c637aa 100644
+--- a/main.py
++++ b/main.py
+@@ -299,7 +299,13 @@ async def cancel_agend(id: int, body: Optional[CancelIn] = None):
+     if agend["status"] != "agendado":
+         err(409, "agendamento nao esta agendado")
+     now = datetime.strptime(body.momento, DT) if body and body.momento else datetime.now()
+-    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=24)
++    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=12)
++    if late:
++        tutor_id = get("pets", agend["pet_id"])["tutor_id"]
++        db.execute(
++            "insert into faturas(tutor_id, atendimento_id, status, itens) values(?,null,'aberta',?)",
++            (tutor_id, json.dumps([item("Taxa de cancelamento tardio", 1, TAXA_CANCELAMENTO)])),
++        )
+     return update("agendamentos", id, {"status": "cancelado_tardio" if late else "cancelado"})
+ 
+ 
+@@ -309,6 +315,9 @@ def fatura(row):
+     return row
+ 
+ 
++TAXA_CANCELAMENTO = 5000
++
++
+ def item(descricao, quantidade, valor):
+     return {"descricao": descricao, "quantidade": quantidade, "valor_unitario_centavos": valor, "total_centavos": quantidade * valor}
+ 

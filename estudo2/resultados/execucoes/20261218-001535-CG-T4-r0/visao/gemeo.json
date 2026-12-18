@@ -1,0 +1,337 @@
+{
+ "versao": 1,
+ "atualizado_em": "2026-12-18T03:15:52+00:00",
+ "simbolos": {
+  "main.py::db": {
+   "hash": "33408dd01e75",
+   "docstring": "Conexão SQLite compartilhada por todo o módulo, aberta na importação com o caminho de DB_PATH (padrão vetclinic.db). Usa check_same_thread=False para permitir acesso a partir de diferentes threads do servidor.",
+   "comentarios": []
+  },
+  "main.py::app": {
+   "hash": "652f6c54ceba",
+   "docstring": "Aplicação FastAPI que reúne todas as rotas. É o objeto carregado pelo uvicorn como main:app.",
+   "comentarios": []
+  },
+  "main.py::DT": {
+   "hash": "5673e6e070e9",
+   "docstring": "Formato de data e hora do sistema (AAAA-MM-DDTHH:MM, sem segundos e sem fuso), usado em início de agendamento e momento de cancelamento.",
+   "comentarios": []
+  },
+  "main.py::CONSULTA": {
+   "hash": "a6a15b765b9c",
+   "docstring": "Valor fixo da consulta em centavos (15000 equivalem a R$ 150,00). Vira o primeiro item de toda fatura de atendimento.",
+   "comentarios": []
+  },
+  "main.py::err": {
+   "hash": "1633f859e911",
+   "docstring": "Lança erro HTTP com o código e a mensagem informados. O FastAPI devolve a mensagem no campo detail.",
+   "comentarios": []
+  },
+  "main.py::get": {
+   "hash": "e8f4927759e3",
+   "docstring": "Busca em tabela o registro com o id informado e o devolve como dicionário. Lança 404 com a mensagem '<tabela> <id> nao existe' se o registro não existir.",
+   "comentarios": []
+  },
+  "main.py::insert": {
+   "hash": "9ec21d9c1950",
+   "docstring": "Insere em tabela uma linha com os campos de dados, confirma no banco e devolve o registro criado com o id gerado.",
+   "comentarios": []
+  },
+  "main.py::update": {
+   "hash": "9b4f4723436b",
+   "docstring": "Confere se o registro existe (404 caso contrário), atualiza os campos de dados, confirma no banco e devolve o registro atualizado.",
+   "comentarios": []
+  },
+  "main.py::parse": {
+   "hash": "80fcfded95cf",
+   "docstring": "Cria o validador que aceita o texto somente se ele seguir o formato informado. Se não seguir, lança erro de formato inválido, que vira 422.",
+   "comentarios": []
+  },
+  "main.py::filled": {
+   "hash": "d6eb7b3fa950",
+   "docstring": "Recusa texto vazio ou formado só por espaços.",
+   "comentarios": []
+  },
+  "main.py::has_at": {
+   "hash": "dbcbee5659e3",
+   "docstring": "Exige que o texto contenha @ e que não seja vazio.",
+   "comentarios": []
+  },
+  "main.py::not_future": {
+   "hash": "ec39d3d9e8c3",
+   "docstring": "Recusa datas posteriores à data atual. Aceita None, que representa ausência de data.",
+   "comentarios": []
+  },
+  "main.py::Str": {
+   "hash": "4e09dc781f7e",
+   "docstring": "Tipo de texto obrigatório: não pode ser vazio nem conter só espaços.",
+   "comentarios": []
+  },
+  "main.py::Day": {
+   "hash": "a41820c5b819",
+   "docstring": "Data no formato AAAA-MM-DD, validada pelo criar_validador_formato.",
+   "comentarios": []
+  },
+  "main.py::nat": {
+   "hash": "846bd8dfa349",
+   "docstring": "Recusa valores negativos.",
+   "comentarios": []
+  },
+  "main.py::Nat": {
+   "hash": "9f0aa0adecfc",
+   "docstring": "Inteiro sem sinal para preços e estoques. Não aceita decimais nem booleanos.",
+   "comentarios": []
+  },
+  "main.py::Qty": {
+   "hash": "0ec8bc150092",
+   "docstring": "Inteiro estritamente maior que zero, usado para quantidades. Zero e valores negativos são recusados.",
+   "comentarios": []
+  },
+  "main.py::TutorIn": {
+   "hash": "267c39c34308",
+   "docstring": "Dados de entrada para criar ou atualizar tutor: nome obrigatório, email com @ e telefone opcional.",
+   "comentarios": []
+  },
+  "main.py::PetIn": {
+   "hash": "7eed1c143bb3",
+   "docstring": "Dados de entrada de pet: nome, espécie restrita a cao, gato ou outro, tutor_id e data de nascimento opcional que não pode ser futura.",
+   "comentarios": []
+  },
+  "main.py::VetIn": {
+   "hash": "54ab35eeeb89",
+   "docstring": "Dados de entrada de veterinário: nome e crmv obrigatórios.",
+   "comentarios": []
+  },
+  "main.py::ProdutoIn": {
+   "hash": "4ecc18f45b13",
+   "docstring": "Dados de entrada de produto: nome obrigatório e preço, estoque e estoque mínimo como inteiros não negativos.",
+   "comentarios": []
+  },
+  "main.py::EntradaIn": {
+   "hash": "851667b7a2c2",
+   "docstring": "Corpo da entrada de estoque: quantidade positiva a somar ao estoque.",
+   "comentarios": []
+  },
+  "main.py::AgendIn": {
+   "hash": "9aeeb03add87",
+   "docstring": "Dados para criar agendamento: pet_id, veterinario_id, início no formato data-hora e duração em minutos (padrão 30).",
+   "comentarios": []
+  },
+  "main.py::CancelIn": {
+   "hash": "2eae3e9ed2d4",
+   "docstring": "Corpo opcional do cancelamento. O momento informado substitui a hora atual na decisão de cancelamento tardio.",
+   "comentarios": []
+  },
+  "main.py::UsoIn": {
+   "hash": "694855b84427",
+   "docstring": "Produto usado no atendimento, com id e quantidade positiva.",
+   "comentarios": []
+  },
+  "main.py::AtendIn": {
+   "hash": "f11a4fa6e981",
+   "docstring": "Dados do atendimento: anotações, que podem ser vazias, e lista de produtos usados.",
+   "comentarios": []
+  },
+  "main.py::ItemIn": {
+   "hash": "190da466a75e",
+   "docstring": "Item avulso para acrescentar a uma fatura: descrição, quantidade positiva e valor unitário não negativo.",
+   "comentarios": []
+  },
+  "main.py::create_tutor": {
+   "hash": "b46699a1dc51",
+   "docstring": "Cria um tutor e responde 201 com o registro criado.",
+   "comentarios": []
+  },
+  "main.py::list_tutores": {
+   "hash": "d4281035d6e9",
+   "docstring": "Lista todos os tutores em ordem crescente de id.",
+   "comentarios": []
+  },
+  "main.py::read_tutor": {
+   "hash": "f6b65efb9e4a",
+   "docstring": "Devolve o tutor pelo id, ou 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::put_tutor": {
+   "hash": "b21177b3b3b1",
+   "docstring": "Substitui os dados do tutor pelo corpo recebido. Responde 404 se o tutor não existir.",
+   "comentarios": []
+  },
+  "main.py::delete_tutor": {
+   "hash": "12628ce5168c",
+   "docstring": "Remove o tutor se ele não tiver pets. Responde 404 se não existir, 409 (tutor possui pets) se houver pets e 204 quando remove.",
+   "comentarios": []
+  },
+  "main.py::tutor_pets": {
+   "hash": "79642c169e95",
+   "docstring": "Lista os pets do tutor. Responde 404 se o tutor não existir.",
+   "comentarios": []
+  },
+  "main.py::tutor_faturas": {
+   "hash": "329fad4f9a27",
+   "docstring": "Lista as faturas do tutor, cada uma formatada por formatar_fatura. Responde 404 se o tutor não existir.",
+   "comentarios": []
+  },
+  "main.py::create_pet": {
+   "hash": "f16a43a9d03d",
+   "docstring": "Confirma que o tutor informado existe (404) e cria o pet, respondendo 201.",
+   "comentarios": []
+  },
+  "main.py::read_pet": {
+   "hash": "f8d86c47406b",
+   "docstring": "Devolve o pet pelo id, ou 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::put_pet": {
+   "hash": "f44818a08366",
+   "docstring": "Confere se o pet e o tutor informado existem (404 em qualquer caso) e atualiza o pet.",
+   "comentarios": []
+  },
+  "main.py::delete_pet": {
+   "hash": "b58407bc9d81",
+   "docstring": "Remove o pet se não houver agendamentos. Responde 404 se não existir, 409 (pet possui agendamentos) se houver agendamentos e 204 quando remove.",
+   "comentarios": []
+  },
+  "main.py::create_vet": {
+   "hash": "d7823943403b",
+   "docstring": "Cria o veterinário, recusando com 409 um CRMV já cadastrado. Responde 201 em caso de sucesso.",
+   "comentarios": []
+  },
+  "main.py::list_vets": {
+   "hash": "c1d32918157c",
+   "docstring": "Lista todos os veterinários em ordem crescente de id.",
+   "comentarios": []
+  },
+  "main.py::read_vet": {
+   "hash": "fa107ab47f81",
+   "docstring": "Devolve o veterinário pelo id, ou 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::create_produto": {
+   "hash": "a2ac2b64a2d3",
+   "docstring": "Cria o produto e responde 201 com o registro criado.",
+   "comentarios": []
+  },
+  "main.py::list_produtos": {
+   "hash": "3f6fdd28ec25",
+   "docstring": "Lista todos os produtos em ordem crescente de id.",
+   "comentarios": []
+  },
+  "main.py::read_produto": {
+   "hash": "21767751d7ed",
+   "docstring": "Devolve o produto pelo id, ou 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::entrada_produto": {
+   "hash": "79aec9969905",
+   "docstring": "Soma a quantidade ao estoque do produto e devolve o produto atualizado. Responde 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::hours": {
+   "hash": "725c74b8e306",
+   "docstring": "Retorna abertura e fechamento do dia da semana em horas: segunda a sexta de 8 às 18, sábado de 8 às 12. Domingo retorna None, indicando que está fechado.",
+   "comentarios": [
+    {
+     "linha": 2,
+     "texto": "Índices de dia do Python: 5 é sábado e 6 é domingo. Os demais dias usam o expediente padrão."
+    }
+   ]
+  },
+  "main.py::create_agend": {
+   "hash": "c5ae9db045f2",
+   "docstring": "Valida e cria um agendamento com status 'agendado'. Verifica, nesta ordem: existência do pet e do veterinário (404); duração múltipla de 15 entre 15 e 120 minutos (422); início posterior ao momento atual (422); intervalo [início, fim] inteiro dentro do expediente do mesmo dia (422); e conflito com agendamentos 'agendado' ou 'concluido' do mesmo veterinário (409). O fim é o início somado à duração em minutos. A checagem de conflito usa intervalo semiaberto: há conflito só quando o agendamento existente começa antes do fim do novo e termina depois do início do novo, então um agendamento que termina no instante em que o novo começa não gera conflito, como exige a especificação.",
+   "comentarios": [
+    {
+     "linha": 5,
+     "texto": "Duração deve ser múltipla de 15 e estar entre 15 e 120 minutos."
+    },
+    {
+     "linha": 12,
+     "texto": "O intervalo inteiro precisa começar e terminar no mesmo dia, dentro do horário retornado por hours(start)."
+    },
+    {
+     "linha": 18,
+     "texto": "Intervalo semiaberto: existente.inicio < novo.fim e existente.fim > novo.inicio. Um término igual ao início do novo não conflita. As datas são comparadas como texto no formato YYYY-MM-DDTHH:MM."
+    }
+   ]
+  },
+  "main.py::read_agend": {
+   "hash": "e2fd2df49531",
+   "docstring": "Devolve o agendamento pelo id, ou 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::list_agend": {
+   "hash": "a9176afd7a51",
+   "docstring": "Lista agendamentos em ordem de início, com filtros opcionais por veterinário e por dia do início. Parâmetros nulos desligam o filtro correspondente.",
+   "comentarios": [
+    {
+     "linha": 3,
+     "texto": "A data é comparada com os dez primeiros caracteres do início, que são a parte AAAA-MM-DD."
+    }
+   ]
+  },
+  "main.py::cancel_agend": {
+   "hash": "d21159d6e823",
+   "docstring": "Cancela um agendamento que esteja agendado. Responde 404 se não existir e 409 se o status for outro. Compara o momento do cancelamento, informado no corpo ou a hora atual, com o início: menos de 24 horas resulta em cancelado_tardio e caso contrário em cancelado.",
+   "comentarios": [
+    {
+     "linha": 6,
+     "texto": "Diferença menor que 24 horas entre o início e o momento do cancelamento torna o cancelamento tardio."
+    }
+   ]
+  },
+  "main.py::fatura": {
+   "hash": "ce1d1f445e6e",
+   "docstring": "Prepara a fatura para resposta: converte itens de texto JSON em lista e calcula total_centavos como soma dos totais dos itens.",
+   "comentarios": []
+  },
+  "main.py::item": {
+   "hash": "883145138bbc",
+   "docstring": "Monta um item de fatura com total igual à quantidade multiplicada pelo valor unitário.",
+   "comentarios": []
+  },
+  "main.py::create_atend": {
+   "hash": "0ba745948578",
+   "docstring": "Registra o atendimento de um agendamento. Responde 404 se o agendamento ou algum produto não existir e 409 se o agendamento não estiver agendado ou se algum produto não tiver estoque suficiente, caso em que nada muda. No sucesso, na mesma operação, marca o agendamento como concluido, baixa o estoque, cria fatura aberta para o tutor do pet com o item de consulta e um item por produto usado, e responde 201.",
+   "comentarios": [
+    {
+     "linha": 8,
+     "texto": "Quantidades de um mesmo produto são somadas antes de checar o estoque."
+    },
+    {
+     "linha": 13,
+     "texto": "Um item por entrada de produtos, na ordem enviada. Repetições geram itens separados."
+    },
+    {
+     "linha": 27,
+     "texto": "A fatura só é confirmada junto com as demais alterações, no commit final."
+    }
+   ]
+  },
+  "main.py::read_atend_row": {
+   "hash": "2763d7697292",
+   "docstring": "Busca o atendimento e converte a lista de produtos de texto JSON para lista. Responde 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::read_atend": {
+   "hash": "f016490ea28a",
+   "docstring": "Devolve o atendimento pelo id, ou 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::read_fatura": {
+   "hash": "a43fded4f3e2",
+   "docstring": "Devolve a fatura pelo id, com itens e total calculados. Responde 404 se não existir.",
+   "comentarios": []
+  },
+  "main.py::add_item": {
+   "hash": "605f72cf7f70",
+   "docstring": "Acrescenta um item avulso à fatura e recalcula o total. Responde 404 se a fatura não existir e 409 se ela já estiver paga.",
+   "comentarios": []
+  },
+  "main.py::pay_fatura": {
+   "hash": "d50194bb777b",
+   "docstring": "Marca a fatura como paga. Responde 404 se não existir e 409 se já estiver paga.",
+   "comentarios": []
+  }
+ }
+}

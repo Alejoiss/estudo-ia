@@ -1,0 +1,108 @@
+diff --git a/vetclinic/config.py b/vetclinic/config.py
+index 61a9730..9cbe914 100644
+--- a/vetclinic/config.py
++++ b/vetclinic/config.py
+@@ -19,6 +19,10 @@ DATETIME_PATTERN = r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"
+ CONSULTATION_DESCRIPTION = "Consulta"
+ CONSULTATION_PRICE_IN_CENTS = 15000
+ 
++# Taxa cobrada em cancelamentos tardios.
++LATE_CANCELLATION_FEE_DESCRIPTION = "Taxa de cancelamento tardio"
++LATE_CANCELLATION_FEE_IN_CENTS = 5000
++
+ 
+ @dataclass(frozen=True)
+ class Settings:
+diff --git a/vetclinic/services/agendamentos.py b/vetclinic/services/agendamentos.py
+index a6e365a..ec83602 100644
+--- a/vetclinic/services/agendamentos.py
++++ b/vetclinic/services/agendamentos.py
+@@ -3,11 +3,13 @@
+ import sqlite3
+ from datetime import datetime, time, timedelta
+ 
++from vetclinic.config import LATE_CANCELLATION_FEE_DESCRIPTION, LATE_CANCELLATION_FEE_IN_CENTS
+ from vetclinic.database import transaction
+ from vetclinic.errors import InvalidDataError, ResourceNotFoundError, StateConflictError
+ from vetclinic.repositories import Row
+ from vetclinic.repositories import agendamentos as appointment_repository
+ from vetclinic.schemas.agendamentos import AppointmentInput
++from vetclinic.services import faturas as invoice_service
+ from vetclinic.services.pets import get_pet_or_raise
+ from vetclinic.services.veterinarios import get_veterinarian_or_raise
+ from vetclinic.validation import format_datetime, parse_datetime_text
+@@ -25,7 +27,7 @@ MINIMUM_DURATION_MINUTES = 15
+ MAXIMUM_DURATION_MINUTES = 120
+ 
+ # Cancelar com menos antecedência que isto é considerado cancelamento tardio.
+-LATE_CANCELLATION_THRESHOLD = timedelta(hours=24)
++LATE_CANCELLATION_THRESHOLD = timedelta(hours=12)
+ 
+ # Expediente por dia da semana (`datetime.weekday()`: segunda=0 ... domingo=6).
+ # Dias ausentes do mapa estão fechados.
+@@ -121,7 +123,7 @@ def list_appointments(
+ def cancel_appointment(
+     connection: sqlite3.Connection, appointment_id: int, cancellation_moment_text: str | None
+ ) -> Row:
+-    """Cancela um agendamento, classificando como tardio se faltar menos de 24 horas."""
++    """Cancela um agendamento, classificando como tardio se faltar menos de 12 horas."""
+     cancellation_moment = (
+         parse_datetime_text(cancellation_moment_text)
+         if cancellation_moment_text is not None
+@@ -137,4 +139,16 @@ def cancel_appointment(
+             appointment_id,
+             STATUS_LATE_CANCELLED if is_late else STATUS_CANCELLED,
+         )
++        if is_late:
++            tutor_id = get_pet_or_raise(connection, appointment["pet_id"])["tutor_id"]
++            invoice_service.create_invoice(
++                connection,
++                tutor_id,
++                None,
++                [
++                    invoice_service.build_invoice_item(
++                        LATE_CANCELLATION_FEE_DESCRIPTION, 1, LATE_CANCELLATION_FEE_IN_CENTS
++                    )
++                ],
++            )
+     return get_appointment_or_raise(connection, appointment_id)
+diff --git a/vetclinic/services/atendimentos.py b/vetclinic/services/atendimentos.py
+index a938c39..6f727f0 100644
+--- a/vetclinic/services/atendimentos.py
++++ b/vetclinic/services/atendimentos.py
+@@ -19,7 +19,7 @@ from vetclinic.services.agendamentos import (
+ from vetclinic.services.faturas import (
+     build_consultation_item,
+     build_invoice_item,
+-    create_invoice_for_treatment,
++    create_invoice,
+ )
+ from vetclinic.services.pets import get_pet_or_raise
+ from vetclinic.services.produtos import get_product_or_raise
+@@ -94,7 +94,7 @@ def register_treatment(
+             [(used.produto_id, used.quantidade) for used in data.produtos],
+         )
+         tutor_id = get_pet_or_raise(connection, appointment["pet_id"])["tutor_id"]
+-        invoice_id = create_invoice_for_treatment(
++        invoice_id = create_invoice(
+             connection, tutor_id, treatment_id, _build_invoice_items(data.produtos, products_by_id)
+         )
+     return get_treatment_with_invoice(connection, treatment_id, invoice_id)
+diff --git a/vetclinic/services/faturas.py b/vetclinic/services/faturas.py
+index 8ee12cf..91dada8 100644
+--- a/vetclinic/services/faturas.py
++++ b/vetclinic/services/faturas.py
+@@ -43,10 +43,10 @@ def add_totals_to_invoice(invoice: Row) -> Row:
+     }
+ 
+ 
+-def create_invoice_for_treatment(
+-    connection: sqlite3.Connection, tutor_id: int, treatment_id: int, items: list[Row]
++def create_invoice(
++    connection: sqlite3.Connection, tutor_id: int, treatment_id: int | None, items: list[Row]
+ ) -> int:
+-    """Cria a fatura aberta de um atendimento. Deve rodar dentro da transação do chamador."""
++    """Cria uma fatura aberta (de atendimento ou avulsa). Deve rodar dentro da transação do chamador."""
+     return invoice_repository.insert_invoice(
+         connection, tutor_id, treatment_id, INVOICE_STATUS_OPEN, items
+     )

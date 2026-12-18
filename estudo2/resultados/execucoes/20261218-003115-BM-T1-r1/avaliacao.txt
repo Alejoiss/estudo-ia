@@ -1,0 +1,3 @@
+...............................................                          [100%]
+- generated xml file: /home/developer/estudo-ia/estudo2/resultados/execucoes/20261218-003115-BM-T1-r1/junit.xml -
+47 passed in 2.03s

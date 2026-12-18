@@ -1,0 +1,29 @@
+diff --git a/main.py b/main.py
+index dc6cc4a..3e32647 100644
+--- a/main.py
++++ b/main.py
+@@ -22,6 +22,7 @@ if "desconto_centavos" not in [c["name"] for c in db.execute("pragma table_info(
+ app = FastAPI()
+ DT = "%Y-%m-%dT%H:%M"
+ CONSULTA = 15000
++TAXA_CANCELAMENTO = 5000
+ DESCONTO = {"nenhum": 0, "prata": 10, "ouro": 20}
+ 
+ 
+@@ -337,7 +338,15 @@ async def cancel_agend(id: int, body: Optional[CancelIn] = None):
+     if agend["status"] != "agendado":
+         err(409, "agendamento nao esta agendado")
+     now = datetime.strptime(body.momento, DT) if body and body.momento else datetime.now()
+-    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=24)
++    late = datetime.strptime(agend["inicio"], DT) - now < timedelta(hours=12)
++    if late:
++        insert("faturas", {
++            "tutor_id": get("pets", agend["pet_id"])["tutor_id"],
++            "atendimento_id": None,
++            "status": "aberta",
++            "itens": json.dumps([item("Taxa de cancelamento tardio", 1, TAXA_CANCELAMENTO)]),
++            "desconto_centavos": 0,
++        })
+     return update("agendamentos", id, {"status": "cancelado_tardio" if late else "cancelado"})
+ 
+ 
