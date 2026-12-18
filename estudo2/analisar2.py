@@ -268,7 +268,8 @@ def analisar(iso, cad, comp):
                 md.append(f"- {v}: {fmt(acerto_medio[v], 1)} → "
                           f"{'atende' if acerto_medio[v] >= acerto_medio['C1'] - 1 else 'não atende'}")
     reat = [l for l in comp if l["conjunto"] == "pos_sequencia" and str(l.get("rotulo") or "").startswith("reatualizacao:")]
-    pos = [l for l in comp if l["conjunto"] == "pos_sequencia" and l not in reat]
+    ctrl = [l for l in comp if l["conjunto"] == "pos_sequencia" and str(l.get("rotulo") or "").startswith("controle:")]
+    pos = [l for l in comp if l["conjunto"] == "pos_sequencia" and l not in reat and l not in ctrl]
     md += ["", "Perguntas pós-sequência (6), na visão final de cada cadeia (A: código final; BM: só o MAPA.md; "
            "BG: só o gêmeo), 3 repetições por cadeia:", "",
            "| Material | Execuções | Taxa de acerto | IC 95% (Wilson) | Perguntas erradas | Cadeias com erro |",
@@ -295,19 +296,26 @@ def analisar(iso, cad, comp):
             md.append(f"| {r['cadeia']} | {r['formato']} | {r['antes']['mencoes_spec']} de {r['antes']['simbolos']} | "
                       f"{r['depois']['mencoes_spec']} de {r['depois']['simbolos']} | {r['visao_ok']} | "
                       f"{fmt(r['custo_ref_usd'], 4)} |")
-        if reat:
-            md += ["", "| Material (visão refeita) | Execuções | Taxa de acerto | IC 95% | Perguntas erradas |",
-                   "|---|---|---|---|---|"]
-            for v in sorted({l["variante"] for l in reat}):
-                ls = [l for l in reat if l["variante"] == v]
+        cadeias_reat = {r["cadeia"] for r in reatual}
+        grupos = [("visão original (prompt 1), 1ª medição", [l for l in pos if l.get("rotulo") in cadeias_reat]),
+                  ("visão original (prompt 1), controle", ctrl),
+                  ("visão refeita (prompt 2)", reat)]
+        md += ["", "Mesmas cadeias, mesmas perguntas e o mesmo leitor; o controle repete a leitura das visões "
+               "originais no mesmo momento da leitura das refeitas.", "",
+               "| Leitura | Material | Execuções | Taxa de acerto | IC 95% | Perguntas erradas | "
+               "Tokens de saída do leitor (mediana) |", "|---|---|---|---|---|---|---|"]
+        for nome, grupo in grupos:
+            for v in sorted({l["variante"] for l in grupo}):
+                ls = [l for l in grupo if l["variante"] == v]
                 k, n = sum(l["acertos"] for l in ls), sum(l["total"] for l in ls)
                 lo, hi = wilson(k, n)
                 erros = {}
                 for l in ls:
                     for q in l["erradas"]:
                         erros[q] = erros.get(q, 0) + 1
-                md.append(f"| {v} | {len(ls)} | {fmt(k / n, 3)} | [{fmt(lo, 2)}; {fmt(hi, 2)}] | "
-                          f"{', '.join(f'{q} ({n_}x)' for q, n_ in sorted(erros.items())) or '–'} |")
+                md.append(f"| {nome} | {v} | {len(ls)} | {fmt(k / n, 3)} | [{fmt(lo, 2)}; {fmt(hi, 2)}] | "
+                          f"{', '.join(f'{q} ({n_}x)' for q, n_ in sorted(erros.items())) or '–'} | "
+                          f"{st.median(l.get('tokens_saida') or 0 for l in ls):g} |")
         md.append("")
 
     # H5

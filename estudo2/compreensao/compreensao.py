@@ -460,7 +460,9 @@ def pos_cadeias(a) -> int:
             if x["conjunto"] == "pos_sequencia" and x.get("rotulo"):
                 feitos.add(x["rotulo"])
     for cadeia, cond in sorted(cadeias.items()):
-        if cadeia in feitos:
+        if a.prefixo and cond == "A":
+            continue  # a repetição de controle é só das visões
+        if a.prefixo + cadeia in feitos:
             continue
         pasta = base / "cadeias" / cadeia
         res = verificar(pasta / "codigo_final", "pos_sequencia")
@@ -470,7 +472,7 @@ def pos_cadeias(a) -> int:
         final = pasta / "passo3-T5" / "visao"
         material = {"A": f"codigo={pasta / 'codigo_final'}", "BM": f"mapa={final / 'MAPA.md'}",
                     "BG": f"gemeo={final / 'gemeo'}"}[cond]
-        rodar([material], "pos_sequencia", a.reps, a.modelo, a.config_dir, a.saida, rotulo=cadeia)
+        rodar([material], "pos_sequencia", a.reps, a.modelo, a.config_dir, a.saida, rotulo=a.prefixo + cadeia)
     return 0
 
 
@@ -497,6 +499,7 @@ def main(argv=None):
     pc.add_argument("--modelo", default="sonnet")
     pc.add_argument("--config-dir", default="~/.claude-estudo")
     pc.add_argument("--saida", type=Path, default=SAIDA)
+    pc.add_argument("--prefixo", default="", help="prefixo do rótulo, para repetir a medição (ex.: controle:)")
     p = sub.add_parser("prompt")
     p.add_argument("--variante", default="C2")
     p.add_argument("--conjunto", default="base", choices=["base", "pos_sequencia"])

@@ -114,6 +114,27 @@ Perguntas pós-sequência (6), na visão final de cada cadeia (A: código final;
 | gemeo | 15 | 0,989 | [0,94; 1,00] | p04 (1x) | 20261218-001728-BG-cadeia0 |
 | mapa | 15 | 0,967 | [0,91; 0,99] | p04 (3x) | 20261217-235914-BM-cadeia2 |
 
+## Visão final refeita com o prompt versão 2
+
+A visão final de cada cadeia, refeita a partir da base com os pedidos de alteração no prompt.
+
+| Cadeia | Formato | Menções ao SPEC antes | Depois | Visão em dia | Custo (US$) |
+|---|---|---|---|---|---|
+| 20261217-184726-BM-cadeia3 | mapa | 9 de 80 | 0 de 80 | True | 0,0071 |
+| 20261217-190205-BG-cadeia3 | gemeo | 16 de 72 | 0 de 72 | True | 0,0153 |
+| 20261217-234542-BG-cadeia2 | gemeo | 16 de 71 | 0 de 71 | True | 0,0098 |
+| 20261217-235914-BM-cadeia2 | mapa | 21 de 81 | 0 de 81 | True | 0,0071 |
+| 20261218-000236-BG-cadeia4 | gemeo | 16 de 72 | 0 de 72 | True | 0,0092 |
+
+Mesmas cadeias, mesmas perguntas e o mesmo leitor; o controle repete a leitura das visões originais no mesmo momento da leitura das refeitas.
+
+| Leitura | Material | Execuções | Taxa de acerto | IC 95% | Perguntas erradas | Tokens de saída do leitor (mediana) |
+|---|---|---|---|---|---|---|
+| visão original (prompt 1), 1ª medição | gemeo | 9 | 1,000 | [0,93; 1,00] | – | 220 |
+| visão original (prompt 1), 1ª medição | mapa | 6 | 0,917 | [0,78; 0,97] | p04 (3x) | 300.5 |
+| visão refeita (prompt 2) | gemeo | 8 | 0,854 | [0,73; 0,93] | p01 (3x), p04 (4x) | 123.5 |
+| visão refeita (prompt 2) | mapa | 6 | 0,833 | [0,68; 0,92] | p01 (3x), p04 (3x) | 121 |
+
 ## H5: a visão ao longo das cadeias
 
 | Condição | Passo | Visão em dia | Gêmeo equivalente | Gêmeo com os mesmos testes do código | Custo da visão (mediana US$) | Símbolos regenerados (mediana) |
