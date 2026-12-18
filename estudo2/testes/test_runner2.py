@@ -136,3 +136,15 @@ def test_compreensao_rodar_com_claude_falso(repo):
     res = linhas(repo, "compreensao.jsonl")
     assert len(res) == 4 and all(x["total"] == 15 for x in res)
     assert {x["variante"] for x in res} == {"mapa", "C2"}
+
+
+def test_reatualizar_cadeias(repo):
+    rodar(repo, "--so-cadeias", "--piloto", "--limite", "3", "--semente", "1")  # garante cadeias com visão
+    env = {**os.environ, "PATH": f"{repo.parent / 'bin'}:{os.environ['PATH']}"}
+    r = subprocess.run([sys.executable, "estudo2/reatualizar_cadeias.py", "--arquivo", "cadeias-piloto.jsonl"],
+                       cwd=repo, env=env, text=True, capture_output=True, timeout=600)
+    assert r.returncode == 0, r.stderr
+    res = linhas(repo, "reatualizacao.jsonl")
+    assert res and all(x["visao_ok"] for x in res)
+    log = (repo / "estudo2" / "resultados" / "reatualizacao" / res[0]["cadeia"] / "atualizacoes.jsonl").read_text()
+    assert '"com_contexto": true' in log and '"prompt_versao": 2' in log

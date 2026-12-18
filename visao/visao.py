@@ -53,6 +53,7 @@ except ImportError:  # o mapa funciona sem libcst; só o gêmeo precisa dela
     cst = None
 
 VERSAO = 1
+VERSAO_PROMPT = 2  # 2: contexto das alterações, divergência só contra regra definida, detalhes que mudam resultado
 IGNORAR_PASTAS = {"tests", ".git", ".venv", "venv", "__pycache__", ".pytest_cache", "gemeo", "visao", "node_modules"}
 METODOS_HTTP = {"get", "post", "put", "patch", "delete", "head", "options"}
 BUILTINS = set(dir(builtins))
@@ -795,12 +796,18 @@ responda APENAS com um objeto JSON válido, sem texto antes ou depois e sem cerc
 
 Escreva em português do Brasil, para um desenvolvedor que conhece Python mas não conhece este projeto.
 Explique o que o código faz em termos do negócio (regras, efeitos, erros que devolve), não linha por linha.
-Seja exato: descreva só o que o código realmente faz. Se o código contradiz a especificação, descreva o código
-e diga que diverge da especificação.
+Seja exato: descreva só o que o código realmente faz, com os detalhes que mudam um resultado: limites e
+comparações (antes de, até, menos de), valores e unidades, e sobre o que cada regra incide (por exemplo, sobre
+qual item de uma fatura um desconto é aplicado).
+
+A especificação abaixo descreve o sistema original e pode estar desatualizada: funcionalidades que não estão
+nela podem ter sido pedidas depois (veja as alterações pedidas, quando houver). Só aponte divergência quando o
+código contradiz uma regra que a especificação ou as alterações definem. Não comente o que a especificação
+deixa de prever.
 
 ## Especificação do sistema (SPEC.md)
 {spec}
-
+{contexto}
 ## O que fazer
 {tarefas}
 
@@ -811,7 +818,7 @@ e diga que diverge da especificação.
 TAREFA_MAPA = """### Mapa: explicar símbolos
 Para cada símbolo abaixo, escreva "explicacao" (1 a 3 frases) e "regras": as regras da especificação que ele
 implementa, no formato "<Seção> <número>" (ex.: "Agendamentos 5") ou "<Seção>" quando a regra não é numerada;
-lista vazia se não implementa nenhuma. Quando houver "explicacao_anterior", reaproveite o que continua certo.
+para o que veio de uma alteração pedida, use o título dela (ex.: "T3"); lista vazia se não implementa nenhuma. Quando houver "explicacao_anterior", reaproveite o que continua certo.
 
 {itens}"""
 
@@ -840,7 +847,8 @@ def _numerar(codigo: str, linha_def: int, linha_ini: int) -> str:
     return "\n".join(f"{linha_ini + i - linha_def + 1:>3}| {l}" for i, l in enumerate(codigo.splitlines()))
 
 
-def montar_prompt(spec: str, pend_mapa, pend_glossario, pend_gemeo, mapa, gemeo, glossario) -> tuple[str, dict]:
+def montar_prompt(spec: str, pend_mapa, pend_glossario, pend_gemeo, mapa, gemeo, glossario,
+                  contexto: str | None = None) -> tuple[str, dict]:
     tarefas, formato = [], {}
     if pend_mapa:
         itens = []
@@ -865,7 +873,8 @@ def montar_prompt(spec: str, pend_mapa, pend_glossario, pend_gemeo, mapa, gemeo,
             itens.append(cab + f"\n```\n{_numerar(s.codigo, s.linha_def, s.linhas[0])}\n```")
         tarefas.append(TAREFA_GEMEO.format(itens="\n".join(itens)))
         formato["gemeo"] = {"<id>": {"docstring": "...", "comentarios": [{"linha": 3, "texto": "..."}]}}
-    prompt = PROMPT.format(spec=spec.strip(), tarefas="\n\n".join(tarefas),
+    bloco_contexto = (f"\n## Alterações pedidas depois da especificação\n{contexto.strip()}\n" if contexto else "")
+    prompt = PROMPT.format(spec=spec.strip(), contexto=bloco_contexto, tarefas="\n\n".join(tarefas),
                            formato=json.dumps(formato, ensure_ascii=False, indent=1))
     return prompt, formato
 
@@ -966,8 +975,11 @@ def contexto_nomes(codigo: Path, nomes: set[str]) -> dict[str, str]:
     return ctx
 
 
-def atualizar(codigo: Path, visao: Path, cfg: dict) -> dict:
-    """Atualiza a visão para refletir o código atual; o LLM só vê o que mudou."""
+def atualizar(codigo: Path, visao: Path, cfg: dict, contexto: str | None = None) -> dict:
+    """Atualiza a visão para refletir o código atual; o LLM só vê o que mudou.
+
+    `contexto`: os pedidos de alteração aplicados desde a especificação (texto livre). Sem ele, o modelo
+    tende a marcar toda funcionalidade nova como divergência do SPEC.md."""
     formato = cfg["formato"]
     usa_mapa, usa_gemeo = formato in ("mapa", "ambos"), formato in ("gemeo", "ambos")
     if usa_gemeo and cst is None:
@@ -978,7 +990,7 @@ def atualizar(codigo: Path, visao: Path, cfg: dict) -> dict:
     gemeo = _ler(visao / ARQ_GEMEO, {}).get("simbolos", {})
     glossario = _ler(visao / ARQ_GLOSSARIO, {})
     registro = {"quando": datetime.now(timezone.utc).isoformat(timespec="seconds"), "formato": formato,
-                "simbolos": len(simbolos)}
+                "simbolos": len(simbolos), "prompt_versao": VERSAO_PROMPT, "com_contexto": bool(contexto)}
 
     pend_mapa, pend_gemeo, pend_glossario = [], [], {}
     if usa_mapa:
@@ -1012,7 +1024,7 @@ def atualizar(codigo: Path, visao: Path, cfg: dict) -> dict:
     for tentativa in range(tentativas):  # a segunda só acontece se o LLM esquecer algum item
         if not (pend_mapa or pend_gemeo or pend_glossario):
             break
-        prompt, _ = montar_prompt(spec, pend_mapa, pend_glossario, pend_gemeo, mapa, gemeo, glossario)
+        prompt, _ = montar_prompt(spec, pend_mapa, pend_glossario, pend_gemeo, mapa, gemeo, glossario, contexto)
         resposta, m = chamar_llm(prompt, cfg, visao)
         metricas = _somar(metricas, m)
         metricas["chamadas"] += 1
@@ -1223,6 +1235,8 @@ def main(argv=None):
         if nome == "atualizar":
             p.add_argument("--backend", choices=["claude", "arquivo"])
             p.add_argument("--modelo")
+            p.add_argument("--contexto", nargs="*", type=Path, default=[],
+                           help="arquivos com os pedidos de alteração aplicados desde o SPEC.md")
         if nome == "checar":
             p.add_argument("--testes", action="store_true", help="roda a suíte de testes no gêmeo")
             p.add_argument("--testes-extra", nargs="*", type=Path, default=[])
@@ -1241,7 +1255,8 @@ def main(argv=None):
         if cfg["formato"] == "nenhum":
             print("formato = nenhum: nada a fazer")
             return 0
-        r = atualizar(a.codigo, a.visao, cfg)
+        contexto = "\n\n".join(p.read_text().strip() for p in a.contexto) or None
+        r = atualizar(a.codigo, a.visao, cfg, contexto)
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return 0
     r = checar(a.codigo, a.visao, cfg, a.testes, a.testes_extra)

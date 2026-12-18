@@ -267,7 +267,8 @@ def analisar(iso, cad, comp):
             if v in acerto_medio:
                 md.append(f"- {v}: {fmt(acerto_medio[v], 1)} → "
                           f"{'atende' if acerto_medio[v] >= acerto_medio['C1'] - 1 else 'não atende'}")
-    pos = [l for l in comp if l["conjunto"] == "pos_sequencia"]
+    reat = [l for l in comp if l["conjunto"] == "pos_sequencia" and str(l.get("rotulo") or "").startswith("reatualizacao:")]
+    pos = [l for l in comp if l["conjunto"] == "pos_sequencia" and l not in reat]
     md += ["", "Perguntas pós-sequência (6), na visão final de cada cadeia (A: código final; BM: só o MAPA.md; "
            "BG: só o gêmeo), 3 repetições por cadeia:", "",
            "| Material | Execuções | Taxa de acerto | IC 95% (Wilson) | Perguntas erradas | Cadeias com erro |",
@@ -284,6 +285,30 @@ def analisar(iso, cad, comp):
         md.append(f"| {v} | {len(ls)} | {fmt(k / n, 3)} | [{fmt(lo, 2)}; {fmt(hi, 2)}] | "
                   f"{', '.join(f'{q} ({n_}x)' for q, n_ in sorted(erros.items())) or '–'} | {', '.join(cadeias) or '–'} |")
     md.append("")
+    reatual = ler("reatualizacao.jsonl")
+    if reatual:
+        md += ["## Visão final refeita com o prompt versão 2", "",
+               "A visão final de cada cadeia, refeita a partir da base com os pedidos de alteração no prompt.", "",
+               "| Cadeia | Formato | Menções ao SPEC antes | Depois | Visão em dia | Custo (US$) |",
+               "|---|---|---|---|---|---|"]
+        for r in reatual:
+            md.append(f"| {r['cadeia']} | {r['formato']} | {r['antes']['mencoes_spec']} de {r['antes']['simbolos']} | "
+                      f"{r['depois']['mencoes_spec']} de {r['depois']['simbolos']} | {r['visao_ok']} | "
+                      f"{fmt(r['custo_ref_usd'], 4)} |")
+        if reat:
+            md += ["", "| Material (visão refeita) | Execuções | Taxa de acerto | IC 95% | Perguntas erradas |",
+                   "|---|---|---|---|---|"]
+            for v in sorted({l["variante"] for l in reat}):
+                ls = [l for l in reat if l["variante"] == v]
+                k, n = sum(l["acertos"] for l in ls), sum(l["total"] for l in ls)
+                lo, hi = wilson(k, n)
+                erros = {}
+                for l in ls:
+                    for q in l["erradas"]:
+                        erros[q] = erros.get(q, 0) + 1
+                md.append(f"| {v} | {len(ls)} | {fmt(k / n, 3)} | [{fmt(lo, 2)}; {fmt(hi, 2)}] | "
+                          f"{', '.join(f'{q} ({n_}x)' for q, n_ in sorted(erros.items())) or '–'} |")
+        md.append("")
 
     # H5
     md += ["## H5: a visão ao longo das cadeias", "",

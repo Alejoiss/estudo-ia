@@ -146,9 +146,15 @@ def expor_visao(visao_dir: Path, work: Path, formato: str):
     sh("git add -A && git -c user.name=estudo -c user.email=e@e commit -qm visao", work)
 
 
-def atualizar_visao(work: Path, visao_dir: Path, formato: str, pasta: Path, testes: bool) -> dict:
+def contexto_tarefas(tarefas: list[str]) -> str:
+    """Os pedidos de alteração aplicados ao código, para o modelo que atualiza a visão."""
+    return "\n\n".join(f"### {t}\n" + (r1.TAREFAS / t / "prompt.txt").read_text().strip() for t in tarefas)
+
+
+def atualizar_visao(work: Path, visao_dir: Path, formato: str, pasta: Path, testes: bool,
+                    tarefas: list[str] | None = None) -> dict:
     cfg = {**CFG_VISAO, "formato": formato}
-    reg = visao.atualizar(work, visao_dir, cfg)
+    reg = visao.atualizar(work, visao_dir, cfg, contexto_tarefas(tarefas) if tarefas else None)
     chk = visao.checar(work, visao_dir, cfg, rodar_testes=testes)
     parte = chk.get(formato) or {}
     out = {
@@ -308,7 +314,8 @@ def _passo(cond: str, tarefa: str, work: Path, pasta: Path, visao_dir: Path | No
              "tarefa": tarefa, "segundos_parede": round(segundos, 1), **ambiente, **m_agente,
              **avaliar(c["estilo"], tarefas_avaliadas, work, pasta, extra_testes), **vazamento(eventos)}
     if c["formato"]:
-        linha.update(atualizar_visao(work, visao_dir, c["formato"], pasta, testes=c["formato"] == "gemeo"))
+        linha.update(atualizar_visao(work, visao_dir, c["formato"], pasta, testes=c["formato"] == "gemeo",
+                                     tarefas=[t for t in tarefas_avaliadas if not (r1.TAREFAS / t / "bug.json").exists()]))
         if c["formato"] == "gemeo":  # o gêmeo passa exatamente nos mesmos testes que o código?
             linha["gemeo_testes_iguais_ao_codigo"] = (
                 linha.get("gemeo_testes_passou") == linha["ocultos_passou"] + linha["regressao_passou"])

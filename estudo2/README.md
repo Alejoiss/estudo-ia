@@ -75,6 +75,19 @@ python3 estudo2/compreensao/compreensao.py rodar --conjunto pos_sequencia --reps
 As alternativas são sorteadas a cada repetição, para não premiar viés de posição. O modelo que responde
 (Sonnet, por padrão) é diferente do que escreve a visão (Haiku).
 
+## Visão refeita com o prompt versão 2
+
+O prompt original de atualização recebia só o `SPEC.md`, que não tem as funcionalidades das tarefas, e
+marcava cada uma delas como "diverge da especificação". A versão 2 (`visao.py`, `VERSAO_PROMPT = 2`) recebe
+também os pedidos de alteração e pede os detalhes que mudam um resultado. Para comparar nas cadeias já feitas,
+sem rodar o agente de novo:
+
+```bash
+python3 estudo2/reatualizar_cadeias.py --compreensao --reps 3
+```
+
+O resultado vai para `resultados/reatualizacao.jsonl` e entra no `analisar2.py`.
+
 ## Testes
 
 ```bash

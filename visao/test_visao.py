@@ -260,3 +260,13 @@ def test_hash_nao_depende_da_versao_do_python():
     # ast.dump omite campos vazios a partir do 3.13; o hash usa uma serialização própria
     no = ast.parse("def f(a, b=1):\n    return a + b\n").body[0]
     assert visao._canonico(no).startswith("FunctionDef(name='f',args=arguments(posonlyargs=[],")
+
+
+def test_prompt_com_contexto_das_alteracoes(projeto, tmp_path):
+    simbolos = visao.extrair(projeto)
+    s = simbolos["main.py::create_agend"]
+    prompt, _ = visao.montar_prompt("SPEC ORIGINAL", [s], {}, [], {}, {}, {}, contexto="### T3\nPlano de fidelidade")
+    assert "## Alterações pedidas depois da especificação" in prompt and "Plano de fidelidade" in prompt
+    assert "Não comente o que a especificação" in prompt
+    sem, _ = visao.montar_prompt("SPEC ORIGINAL", [s], {}, [], {}, {}, {})
+    assert "## Alterações pedidas" not in sem

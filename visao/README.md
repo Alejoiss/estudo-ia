@@ -29,6 +29,9 @@ python3 visao/visao.py extrair --codigo projetos/C2
 python3 visao/visao.py recalcular-hashes --codigo projetos/C2 --visao visoes/C2
 ```
 
+Com `--contexto arquivo1 arquivo2...`, o modelo recebe também os pedidos de alteração aplicados desde o
+`SPEC.md`. Sem isso, ele tende a marcar toda funcionalidade nova como divergência da especificação.
+
 `atualizar` grava uma linha por execução em `atualizacoes.jsonl`, com o que foi regenerado e o custo da
 chamada (custo de referência e tokens, do JSON do Claude Code). A chamada roda sem ferramentas, numa pasta
 vazia, com a configuração limpa do estudo (`~/.claude-estudo`) e um system prompt curto.
