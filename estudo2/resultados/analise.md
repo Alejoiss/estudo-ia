@@ -106,7 +106,13 @@ Critério da H4: C2 + mapa ou gêmeo com no máximo 1 acerto médio a menos que 
 - C2+mapa: 14,7 → atende
 - gemeo: 14,3 → atende
 
-Perguntas pós-sequência: 0 execuções registradas.
+Perguntas pós-sequência (6), na visão final de cada cadeia (A: código final; BM: só o MAPA.md; BG: só o gêmeo), 3 repetições por cadeia:
+
+| Material | Execuções | Taxa de acerto | IC 95% (Wilson) | Perguntas erradas | Cadeias com erro |
+|---|---|---|---|---|---|
+| codigo | 15 | 1,000 | [0,96; 1,00] | – | – |
+| gemeo | 15 | 0,989 | [0,94; 1,00] | p04 (1x) | 20261218-001728-BG-cadeia0 |
+| mapa | 15 | 0,967 | [0,91; 0,99] | p04 (3x) | 20261217-235914-BM-cadeia2 |
 
 ## H5: a visão ao longo das cadeias
 

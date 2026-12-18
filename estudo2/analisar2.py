@@ -268,7 +268,22 @@ def analisar(iso, cad, comp):
                 md.append(f"- {v}: {fmt(acerto_medio[v], 1)} → "
                           f"{'atende' if acerto_medio[v] >= acerto_medio['C1'] - 1 else 'não atende'}")
     pos = [l for l in comp if l["conjunto"] == "pos_sequencia"]
-    md += ["", f"Perguntas pós-sequência: {len(pos)} execuções registradas.", ""]
+    md += ["", "Perguntas pós-sequência (6), na visão final de cada cadeia (A: código final; BM: só o MAPA.md; "
+           "BG: só o gêmeo), 3 repetições por cadeia:", "",
+           "| Material | Execuções | Taxa de acerto | IC 95% (Wilson) | Perguntas erradas | Cadeias com erro |",
+           "|---|---|---|---|---|---|"]
+    for v in sorted({l["variante"] for l in pos}):
+        ls = [l for l in pos if l["variante"] == v]
+        k, n = sum(l["acertos"] for l in ls), sum(l["total"] for l in ls)
+        lo, hi = wilson(k, n)
+        erros = {}
+        for l in ls:
+            for q in l["erradas"]:
+                erros[q] = erros.get(q, 0) + 1
+        cadeias = sorted({l["rotulo"] for l in ls if l["erradas"]})
+        md.append(f"| {v} | {len(ls)} | {fmt(k / n, 3)} | [{fmt(lo, 2)}; {fmt(hi, 2)}] | "
+                  f"{', '.join(f'{q} ({n_}x)' for q, n_ in sorted(erros.items())) or '–'} | {', '.join(cadeias) or '–'} |")
+    md.append("")
 
     # H5
     md += ["## H5: a visão ao longo das cadeias", "",
