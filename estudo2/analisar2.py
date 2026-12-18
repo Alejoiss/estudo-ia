@@ -269,7 +269,8 @@ def analisar(iso, cad, comp):
                           f"{'atende' if acerto_medio[v] >= acerto_medio['C1'] - 1 else 'não atende'}")
     reat = [l for l in comp if l["conjunto"] == "pos_sequencia" and str(l.get("rotulo") or "").startswith("reatualizacao:")]
     ctrl = [l for l in comp if l["conjunto"] == "pos_sequencia" and str(l.get("rotulo") or "").startswith("controle:")]
-    pos = [l for l in comp if l["conjunto"] == "pos_sequencia" and l not in reat and l not in ctrl]
+    pos = [l for l in comp if l["conjunto"] == "pos_sequencia" and l not in reat and l not in ctrl
+           and not str(l.get("rotulo") or "").startswith("raciocinio-")]
     md += ["", "Perguntas pós-sequência (6), na visão final de cada cadeia (A: código final; BM: só o MAPA.md; "
            "BG: só o gêmeo), 3 repetições por cadeia:", "",
            "| Material | Execuções | Taxa de acerto | IC 95% (Wilson) | Perguntas erradas | Cadeias com erro |",
@@ -297,9 +298,14 @@ def analisar(iso, cad, comp):
                       f"{r['depois']['mencoes_spec']} de {r['depois']['simbolos']} | {r['visao_ok']} | "
                       f"{fmt(r['custo_ref_usd'], 4)} |")
         cadeias_reat = {r["cadeia"] for r in reatual}
+        rac = [l for l in comp if l["conjunto"] == "pos_sequencia" and str(l.get("rotulo") or "").startswith("raciocinio-")]
         grupos = [("visão original (prompt 1), 1ª medição", [l for l in pos if l.get("rotulo") in cadeias_reat]),
                   ("visão original (prompt 1), controle", ctrl),
-                  ("visão refeita (prompt 2)", reat)]
+                  ("visão refeita (prompt 2)", reat),
+                  ("visão original, leitor com raciocínio",
+                   [l for l in rac if l["rotulo"].startswith("raciocinio-original:")]),
+                  ("visão refeita, leitor com raciocínio",
+                   [l for l in rac if l["rotulo"].startswith("raciocinio-refeita:")])]
         md += ["", "Mesmas cadeias, mesmas perguntas e o mesmo leitor; o controle repete a leitura das visões "
                "originais no mesmo momento da leitura das refeitas.", "",
                "| Leitura | Material | Execuções | Taxa de acerto | IC 95% | Perguntas erradas | "

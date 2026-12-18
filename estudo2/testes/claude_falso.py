@@ -57,7 +57,8 @@ def modo_agente(prompt):
 
 def modo_pergunta(prompt):
     if "## Perguntas" in prompt:
-        resposta = {i: "A" for i in re.findall(r"^(\w\d\d)\. ", prompt, re.M)}
+        ids = re.findall(r"^(\w\d\d)\. ", prompt, re.M)
+        resposta = {i: ({"conta": "x", "resposta": "A"} if "\"conta\"" in prompt else "A") for i in ids}
     else:
         sys.path.insert(0, str(RAIZ / "visao"))
         from test_visao import LLMFalso

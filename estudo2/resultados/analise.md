@@ -125,15 +125,22 @@ A visão final de cada cadeia, refeita a partir da base com os pedidos de altera
 | 20261217-234542-BG-cadeia2 | gemeo | 16 de 71 | 0 de 71 | True | 0,0098 |
 | 20261217-235914-BM-cadeia2 | mapa | 21 de 81 | 0 de 81 | True | 0,0071 |
 | 20261218-000236-BG-cadeia4 | gemeo | 16 de 72 | 0 de 72 | True | 0,0092 |
+| 20261218-001728-BG-cadeia0 | gemeo | 14 de 72 | 0 de 72 | True | 0,0097 |
+| 20261218-083839-BM-cadeia0 | mapa | 15 de 81 | 0 de 81 | True | 0,0068 |
+| 20261218-091340-BM-cadeia1 | mapa | 12 de 80 | 0 de 80 | True | 0,0068 |
+| 20261218-091558-BG-cadeia1 | gemeo | 15 de 71 | 0 de 71 | True | 0,0097 |
+| 20261218-091910-BM-cadeia4 | mapa | 19 de 80 | 0 de 80 | True | 0,0073 |
 
 Mesmas cadeias, mesmas perguntas e o mesmo leitor; o controle repete a leitura das visões originais no mesmo momento da leitura das refeitas.
 
 | Leitura | Material | Execuções | Taxa de acerto | IC 95% | Perguntas erradas | Tokens de saída do leitor (mediana) |
 |---|---|---|---|---|---|---|
-| visão original (prompt 1), 1ª medição | gemeo | 9 | 1,000 | [0,93; 1,00] | – | 220 |
-| visão original (prompt 1), 1ª medição | mapa | 6 | 0,917 | [0,78; 0,97] | p04 (3x) | 300.5 |
-| visão refeita (prompt 2) | gemeo | 8 | 0,854 | [0,73; 0,93] | p01 (3x), p04 (4x) | 123.5 |
-| visão refeita (prompt 2) | mapa | 6 | 0,833 | [0,68; 0,92] | p01 (3x), p04 (3x) | 121 |
+| visão original (prompt 1), 1ª medição | gemeo | 15 | 0,989 | [0,94; 1,00] | p04 (1x) | 220 |
+| visão original (prompt 1), 1ª medição | mapa | 15 | 0,967 | [0,91; 0,99] | p04 (3x) | 298 |
+| visão original (prompt 1), controle | gemeo | 15 | 0,956 | [0,89; 0,98] | p01 (1x), p04 (2x), p05 (1x) | 219 |
+| visão original (prompt 1), controle | mapa | 15 | 0,967 | [0,91; 0,99] | p04 (3x) | 284 |
+| visão refeita (prompt 2) | gemeo | 14 | 0,893 | [0,81; 0,94] | p01 (3x), p04 (6x) | 194 |
+| visão refeita (prompt 2) | mapa | 15 | 0,822 | [0,73; 0,89] | p01 (8x), p04 (8x) | 46 |
 
 ## H5: a visão ao longo das cadeias
 

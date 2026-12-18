@@ -81,11 +81,18 @@ não deixar claro, escolha a alternativa que o material torna mais provável.
 {material}
 
 ## Perguntas
-Cada pergunta tem uma única alternativa correta. Responda APENAS com um objeto JSON que associe o id da
-pergunta à letra escolhida, por exemplo {{"q01": "A", "q02": "C"}}, sem texto antes ou depois.
+Cada pergunta tem uma única alternativa correta. {formato}
 
 {perguntas}
 """
+
+FORMATO_LETRA = ('Responda APENAS com um objeto JSON que associe o id da pergunta à letra escolhida, por exemplo '
+                 '{"q01": "A", "q02": "C"}, sem texto antes ou depois.')
+# Com raciocínio: o leitor sempre escreve o que o material diz e a conta, se houver, antes da letra. Sem isso, o
+# modelo às vezes pensa antes de responder e às vezes não, e os erros de conta dependem disso, não do material.
+FORMATO_RACIOCINIO = ('Para cada pergunta, primeiro escreva em até duas frases o que o material diz sobre ela e, '
+                      'se houver, a conta; depois a letra. Responda APENAS com um objeto JSON neste formato, sem '
+                      'texto antes ou depois: {"q01": {"conta": "...", "resposta": "A"}, "q02": {...}}.')
 
 
 def embaralhar(perguntas: list[dict], semente: str) -> list[dict]:
@@ -99,21 +106,28 @@ def embaralhar(perguntas: list[dict], semente: str) -> list[dict]:
     return out
 
 
-def montar_prompt(material: str, perguntas: list[dict]) -> str:
+def montar_prompt(material: str, perguntas: list[dict], raciocinio: bool = False) -> str:
     blocos = []
     for q in perguntas:
         alts = "\n".join(f"   {LETRAS[i]}) {q['opcoes'][j]}" for i, j in enumerate(q["ordem"]))
         blocos.append(f"{q['id']}. {q['pergunta']}\n{alts}")
-    return PROMPT.format(material=material, perguntas="\n\n".join(blocos))
+    return PROMPT.format(material=material, perguntas="\n\n".join(blocos),
+                         formato=FORMATO_RACIOCINIO if raciocinio else FORMATO_LETRA)
+
+
+def _letra(valor) -> str:
+    if isinstance(valor, dict):
+        valor = valor.get("resposta", "")
+    return str(valor or "").strip().upper()[:1]
 
 
 def corrigir(respostas: dict, perguntas: list[dict]) -> dict:
-    erradas = [q["id"] for q in perguntas if str(respostas.get(q["id"], "")).strip().upper()[:1] != q["letra_certa"]]
+    erradas = [q["id"] for q in perguntas if _letra(respostas.get(q["id"])) != q["letra_certa"]]
     return {"acertos": len(perguntas) - len(erradas), "total": len(perguntas), "erradas": erradas}
 
 
 def rodar(variantes: list[str], conjunto: str, reps: int, modelo: str, config_dir: str, saida: Path,
-          rotulo: str | None = None) -> list[dict]:
+          rotulo: str | None = None, raciocinio: bool = False) -> list[dict]:
     cfg = {**visao.CONFIG_PADRAO, "backend": "claude", "modelo": modelo, "config_dir_claude": config_dir}
     saida.parent.mkdir(parents=True, exist_ok=True)
     linhas = []
@@ -121,11 +135,11 @@ def rodar(variantes: list[str], conjunto: str, reps: int, modelo: str, config_di
         nome, material = material_de(spec)
         for rep in range(reps):
             perguntas = embaralhar(PERGUNTAS[conjunto], f"{conjunto}:{rep}")
-            prompt = montar_prompt(material, perguntas)
+            prompt = montar_prompt(material, perguntas, raciocinio)
             with tempfile.TemporaryDirectory() as tmp:
                 respostas, metricas = visao.chamar_llm(prompt, cfg, Path(tmp))
             linha = {"quando": datetime.now().isoformat(timespec="seconds"), "rotulo": rotulo,
-                     "variante": nome, "conjunto": conjunto, "rep": rep, "modelo": modelo,
+                     "variante": nome, "conjunto": conjunto, "rep": rep, "modelo": modelo, "raciocinio": raciocinio,
                      "chars_material": len(material), **corrigir(respostas, perguntas),
                      "respostas": respostas, **metricas}
             with open(saida, "a") as f:
@@ -469,10 +483,15 @@ def pos_cadeias(a) -> int:
         if not all(x["ok"] for x in res):
             print(f"{cadeia}: gabarito não vale para o código final; cadeia pulada")
             continue
-        final = pasta / "passo3-T5" / "visao"
+        final = (pasta / "passo3-T5" / "visao" if a.fonte == "original"
+                 else RAIZ / "estudo2" / "resultados" / "reatualizacao" / cadeia)
+        if not final.exists():
+            print(f"{cadeia}: sem visão {a.fonte}; pulada")
+            continue
         material = {"A": f"codigo={pasta / 'codigo_final'}", "BM": f"mapa={final / 'MAPA.md'}",
                     "BG": f"gemeo={final / 'gemeo'}"}[cond]
-        rodar([material], "pos_sequencia", a.reps, a.modelo, a.config_dir, a.saida, rotulo=a.prefixo + cadeia)
+        rodar([material], "pos_sequencia", a.reps, a.modelo, a.config_dir, a.saida, rotulo=a.prefixo + cadeia,
+              raciocinio=a.raciocinio)
     return 0
 
 
@@ -492,6 +511,7 @@ def main(argv=None):
     r.add_argument("--modelo", default="sonnet")
     r.add_argument("--config-dir", default="~/.claude-estudo")
     r.add_argument("--rotulo")
+    r.add_argument("--raciocinio", action="store_true")
     r.add_argument("--saida", type=Path, default=SAIDA)
     pc = sub.add_parser("pos-cadeias", help="perguntas pós-sequência nas visões finais de todas as cadeias")
     pc.add_argument("--arquivo", default="cadeias-oficial.jsonl")
@@ -500,6 +520,9 @@ def main(argv=None):
     pc.add_argument("--config-dir", default="~/.claude-estudo")
     pc.add_argument("--saida", type=Path, default=SAIDA)
     pc.add_argument("--prefixo", default="", help="prefixo do rótulo, para repetir a medição (ex.: controle:)")
+    pc.add_argument("--fonte", choices=["original", "refeita"], default="original",
+                    help="visão final original da cadeia ou a refeita por reatualizar_cadeias.py")
+    pc.add_argument("--raciocinio", action="store_true", help="o leitor escreve o que o material diz antes da letra")
     p = sub.add_parser("prompt")
     p.add_argument("--variante", default="C2")
     p.add_argument("--conjunto", default="base", choices=["base", "pos_sequencia"])
@@ -520,7 +543,7 @@ def main(argv=None):
     if a.cmd == "pos-cadeias":
         return pos_cadeias(a)
     specs = list(a.variantes if not a.material else []) + list(a.material)
-    rodar(specs, a.conjunto, a.reps, a.modelo, a.config_dir, a.saida, a.rotulo)
+    rodar(specs, a.conjunto, a.reps, a.modelo, a.config_dir, a.saida, a.rotulo, a.raciocinio)
     return 0
 
 

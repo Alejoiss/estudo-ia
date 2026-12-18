@@ -148,3 +148,12 @@ def test_reatualizar_cadeias(repo):
     assert res and all(x["visao_ok"] for x in res)
     log = (repo / "estudo2" / "resultados" / "reatualizacao" / res[0]["cadeia"] / "atualizacoes.jsonl").read_text()
     assert '"com_contexto": true' in log and '"prompt_versao": 2' in log
+
+
+def test_compreensao_com_raciocinio_corrige_pela_letra():
+    import compreensao
+    perguntas = compreensao.embaralhar(compreensao.PERGUNTAS["pos_sequencia"], "pos_sequencia:0")
+    prompt = compreensao.montar_prompt("MATERIAL", perguntas, raciocinio=True)
+    assert '"conta"' in prompt and '"resposta"' in prompt
+    resp = {q["id"]: {"conta": "x", "resposta": q["letra_certa"]} for q in perguntas}
+    assert compreensao.corrigir(resp, perguntas)["acertos"] == 6
